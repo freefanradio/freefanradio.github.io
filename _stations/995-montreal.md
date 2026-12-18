@@ -8,6 +8,7 @@ frequency: "99.5 FM"
 location: "Montreal, QC"
 genre: "Talk/Rock (French)"
 category: "sports"
+lang: "fr"
 stream_url: "https://stream-cjpx-rr01.leclerccom.com/cjpx.aac"
 website: "https://995.fm/"
 ---

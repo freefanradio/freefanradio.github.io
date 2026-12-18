@@ -3,54 +3,31 @@ layout: default
 title: "Free Sports Radio Streams for Canadian Fans"
 description: "Listen live to your team's radio broadcast from anywhere in Canada: NHL, CFL, NFL, MLB and NBA play-by-play, free, in English and French."
 ---
-{%- assign home_stations = site.stations | where_exp: "s", "s.hidden != true" | sort: "title" -%}
-{%- assign featured = "calgary-flames,montreal-canadiens,toronto-maple-leafs,buffalo-bills,saskatchewan-roughriders,edmonton-oilers" | split: "," -%}
+<div class="home" data-home>
+    <h1 class="visually-hidden">Free sports radio streams for Canadian fans</h1>
 
-<div data-home>
-    <header class="page-header">
-        <span class="eyebrow">Live sports radio for Canadian fans</span>
-        <h1 class="visually-hidden">Free sports radio streams for Canadian fans</h1>
-    </header>
+    <!-- Favorite stations, filled in by main.js. Nothing starred yet: a one-line hint instead -->
+    <section class="favs" data-favs hidden aria-label="Your favorite stations">
+        <div data-favs-list></div>
+    </section>
+    <div class="favs-hint" data-favs-hint hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>
+        <div>
+            <strong>Star a station to keep it here</strong>
+            <span>Tap ☆ in the player while you listen, or star them in <a href="{{ '/teams/' | relative_url }}">Teams</a> and <a href="{{ '/sports/' | relative_url }}">Stations</a>.</span>
+        </div>
+    </div>
 
-    <!-- Tonight: today's games for followed teams, filled in by scores.js -->
-    <section class="section section-first" data-tonight hidden>
-        <h2 class="section-title home-title">Tonight</h2>
-        <div class="team-cards" data-tonight-cards></div>
-        <div data-tonight-earlier hidden>
-            <h3 class="section-title small-title">Earlier today</h3>
-            <ul class="row-list" data-tonight-earlier-list></ul>
+    <!-- Scores: today's games that have a radio stream, filled in by scores.js. On phones only this list scrolls -->
+    <section class="scores" data-scores aria-labelledby="scoresTitle">
+        <div class="scores-head">
+            <h2 class="home-title" id="scoresTitle">Scores</h2>
+            <div class="score-leagues" data-score-leagues role="group" aria-label="Filter scores by league"></div>
+        </div>
+        <div class="scores-scroll" data-scores-scroll>
+            <div class="score-cards" data-score-cards></div>
+            <p class="muted" data-scores-empty hidden>No games with a radio stream right now. Your stations still play talk shows: <a href="{{ '/sports/' | relative_url }}">browse stations</a>.</p>
+            <p class="home-legal small muted">Find your team in <a href="{{ '/teams/' | relative_url }}">Teams</a> or every station in <a href="{{ '/sports/' | relative_url }}">Stations</a>. All streams are publicly available and belong to their owners · <a href="{{ '/about/' | relative_url }}">Legal disclaimer</a></p>
         </div>
     </section>
-
-    <!-- Your teams: filled in by main.js from the teams this browser follows -->
-    <section class="section section-first">
-        <h2 class="section-title home-title">Your teams</h2>
-        <div class="team-cards" data-my-teams></div>
-        <div data-my-teams-empty>
-            <p class="muted">Follow your teams and they'll be one tap away here, every time.</p>
-            <ul class="row-list">
-                {%- for slug in featured -%}
-                {%- assign ft = site.data.teams | where: "slug", slug | first -%}
-                {%- if ft %}
-                {% include team-row.html t=ft %}
-                {%- endif -%}
-                {%- endfor %}
-            </ul>
-        </div>
-        <a class="browse-all browse-all-tight" href="{{ '/teams/' | relative_url }}">
-            <span>Find your team</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </a>
-    </section>
-
-    <!-- Recent stations: filled in by main.js -->
-    <section class="section" data-recent-wrap hidden>
-        <h2 class="section-title">Recent stations</h2>
-        <div class="chips" data-recent></div>
-    </section>
-
-    <a class="browse-all" href="{{ '/sports/' | relative_url }}">
-        <span>Browse all {{ home_stations.size }} stations</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
 </div>

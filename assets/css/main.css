@@ -224,7 +224,6 @@ code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
 .schedule-item .show { font-weight: 600; text-align: right; }
 
 /* ---------- Scores ---------- */
-[data-tonight]:not([hidden]) + .section-first { margin-top: 28px; }
 .small-title { font-size: 20px; margin-top: 20px; }
 .game-card { background: var(--surface); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .game-card.is-live { box-shadow: inset 0 0 0 2px var(--red); }
@@ -249,6 +248,93 @@ code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
 .fp-score { width: 100%; max-width: 420px; margin-top: 6px; background: var(--surface); border-radius: 18px; padding: 14px 18px; }
 .fp-score[hidden] { display: none; }
 .fp-score .matchup-score { font-size: 56px; }
+
+/* ---------- Favorites (stars) ---------- */
+.star-btn {
+    width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent;
+    color: var(--text-3); display: inline-flex; align-items: center; justify-content: center;
+}
+.star-btn svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.star-btn:hover { color: var(--text); background: var(--surface-2); }
+.star-btn[aria-pressed="true"] { color: var(--red); }
+.star-btn[aria-pressed="true"] svg { fill: currentColor; }
+.star-btn[hidden] { display: none; }
+.star-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+.star-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.star-toggle[aria-pressed="true"] svg { fill: var(--red); stroke: var(--red); }
+.station-card .star-btn { margin: -8px -8px 0 auto; }
+.mini-star { width: 44px; height: 44px; }
+.mini-title .badge { margin-left: 4px; }
+.mini-title .badge[hidden] { display: none; }
+
+/* Equalizer: shown on the row that is playing */
+.eq { display: none; align-items: flex-end; gap: 2px; width: 14px; height: 14px; margin-right: 8px; vertical-align: -1px; }
+.eq i { display: block; width: 3px; background: currentColor; border-radius: 1px; animation: eq 0.9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -0.3s; }
+.eq i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+.is-playing .eq { display: inline-flex; }
+
+/* ---------- Home ---------- */
+.favs { background: var(--surface); border-radius: var(--radius); padding: 4px 0; }
+.favs[hidden], .favs-hint[hidden] { display: none; }
+.fav-row {
+    display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 60px; padding: 10px 16px;
+    border: 0; background: none; color: var(--text-2); text-align: left; border-bottom: 1px solid var(--line);
+}
+.fav-row:last-child { border-bottom: 0; }
+.fav-row:hover { color: var(--text); }
+.fav-row.is-playing { color: #fff; }
+.fav-line { display: flex; align-items: center; gap: 6px; }
+.fav-name { font-weight: 600; font-size: 17px; }
+.fav-sub { font-size: 14px; color: var(--text-3); }
+.fav-sub.is-live, .row-sub.is-live { color: var(--red); font-weight: 600; }
+.favs-hint {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--radius);
+    border: 1px dashed var(--line-strong); color: var(--text-3); font-size: 15px;
+}
+.favs-hint svg { flex-shrink: 0; margin-top: 2px; }
+.favs-hint strong { display: block; color: var(--text); }
+.scores { margin-top: 20px; }
+.scores-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.scores-head .home-title { margin: 0; }
+.score-leagues { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.score-leagues::-webkit-scrollbar { display: none; }
+.chip-sm { min-height: 36px; padding: 0 14px; font-size: 14px; flex-shrink: 0; }
+.score-cards { display: flex; flex-direction: column; gap: 12px; }
+.score-card .play-circle:not(.is-playing) { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px var(--line-strong); }
+.score-card.is-live .play-circle:not(.is-playing) { background: var(--red); color: #fff; box-shadow: none; }
+.home-legal { margin-top: 20px; }
+
+/* ---------- Teams tab: one line per station under multi-station teams ---------- */
+.row-list li.team-row { flex-direction: column; align-items: stretch; gap: 0; }
+.team-row-head { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.team-stations { display: flex; flex-direction: column; margin: 0 0 4px 16px; border-left: 2px solid var(--line); }
+.team-station { display: flex; align-items: center; gap: 8px; min-height: 48px; padding-left: 12px; }
+.team-station-play { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--text-2); font-size: 16px; text-align: left; padding: 8px 0; }
+.team-station-play:hover, .team-station-play.is-playing { color: #fff; }
+
+/* ---------- Stations tab ---------- */
+.station-play { border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+.station-play .row-title { display: flex; align-items: center; gap: 6px; }
+.station-play.is-playing .row-title { color: #fff; }
+
+/* ---------- Phone Home: header, favorites and the Scores title stay put; only the games scroll ---------- */
+@media (max-width: 899px) {
+    body.is-home { padding-bottom: 0; overflow: hidden; }
+    body.is-home .site-footer { display: none; }
+    body.is-home .main-content {
+        height: calc(100dvh - var(--header-h) - var(--tabbar-h) - var(--safe-b));
+        padding-bottom: 0; display: flex; flex-direction: column;
+    }
+    body.is-home.has-player .main-content { height: calc(100dvh - var(--header-h) - var(--tabbar-h) - var(--player-h) - var(--safe-b) - 16px); }
+    .home { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .home .favs { flex-shrink: 0; max-height: 38vh; overflow-y: auto; scrollbar-width: none; }
+    .home .favs::-webkit-scrollbar { display: none; }
+    .home .scores { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .scores-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 16px; }
+    .scores-scroll::-webkit-scrollbar { display: none; }
+}
 
 /* ---------- Mini player ---------- */
 .mini-player {
@@ -359,7 +445,6 @@ body.resume-open { overflow: hidden; }
     :root { --tabbar-h: 0px; }
     .tab-bar { display: none; }
     .header-nav { display: flex; }
-    .header-search { display: none; }
     .main-content { padding-top: 32px; }
     .team-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

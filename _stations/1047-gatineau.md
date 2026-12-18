@@ -8,6 +8,7 @@ frequency: "104.7 FM"
 location: "Gatineau, QC"
 genre: "Talk (French)"
 category: "sports"
+lang: "fr"
 stream_url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CKOFFMAAC.aac"
 ---
 

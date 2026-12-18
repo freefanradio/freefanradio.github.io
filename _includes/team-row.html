@@ -1,32 +1,39 @@
-{%- comment -%} One team row: link to its page, then one Play button, or a station picker when it has several stations. Pass t (a team from teams.yml). {%- endcomment -%}
+{%- comment -%}
+One team in a list. A team with one stream: its star sits on the row.
+A team with several (e.g. English + French): one line per station underneath, each with Play (tap the name) and its own star.
+Pass t (a team from teams.yml). data-stations lets main.js put teams with a starred station first.
+{%- endcomment -%}
 {%- assign t = include.t -%}
 {%- assign playable = "" | split: "" -%}
+{%- assign ids = "" | split: "" -%}
 {%- assign others = "" | split: "" -%}
-{%- for s in t.stations -%}{%- if s.id -%}{%- assign playable = playable | push: s -%}{%- else -%}{%- assign others = others | push: s.name -%}{%- endif -%}{%- endfor -%}
-<li data-search="{{ t.name | downcase }} {{ t.city | downcase }} {{ t.aka | join: ' ' | downcase }}">
-    <a class="row-main" href="{{ '/teams/' | append: t.slug | append: '/' | relative_url }}">
-        <span class="row-title">{{ t.name }}</span>
+{%- for s in t.stations -%}{%- if s.id -%}{%- assign playable = playable | push: s -%}{%- assign ids = ids | push: s.id -%}{%- else -%}{%- assign others = others | push: s.name -%}{%- endif -%}{%- endfor -%}
+<li class="team-row" data-search="{{ t.name | downcase }} {{ t.city | downcase }} {{ t.aka | join: ' ' | downcase }}" data-stations="{{ ids | join: ' ' }}">
+    <div class="team-row-head">
+        <a class="row-main" href="{{ '/teams/' | append: t.slug | append: '/' | relative_url }}">
+            <span class="row-title">{{ t.name }}</span>
+            {%- if playable.size == 1 -%}
+            {%- assign st = site.stations | where: "station_id", playable[0].id | first %}
+            <span class="row-sub">{{ t.league }} · {{ st.title }}{% if playable[0].lang == 'fr' %} (FR){% endif %}</span>
+            {%- elsif playable.size == 0 %}
+            <span class="row-sub">{{ t.league }}{% if others.size > 0 %} · {{ others | join: ' · ' }}{% endif %}</span>
+            {%- else %}
+            <span class="row-sub">{{ t.league }}</span>
+            {%- endif %}
+        </a>
         {%- if playable.size == 1 -%}
         {%- assign st = site.stations | where: "station_id", playable[0].id | first %}
-        <span class="row-sub">{{ st.title }}{% if others.size > 0 %} · {{ others | join: ' · ' }}{% endif %}</span>
-        {%- elsif playable.size == 0 %}
-        <span class="row-sub">{{ others | join: ' · ' }}</span>
-        {%- elsif others.size > 0 %}
-        <span class="row-sub">Also on {{ others | join: ' · ' }}</span>
-        {%- else %}
-        <span class="row-sub">{{ t.league }}</span>
+        {% include star-button.html id=playable[0].id name=st.title %}
         {%- endif %}
-    </a>
+    </div>
     {%- if playable.size > 1 %}
-    <div class="station-switch" role="group" aria-label="Choose a station for {{ t.name }}">
+    <div class="team-stations">
         {%- for s in playable -%}{%- assign st = site.stations | where: "station_id", s.id | first %}
-        <button type="button" class="chip play-station-btn" data-station-id="{{ s.id }}" data-team="{{ t.slug }}"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>{{ st.title }}{% if s.lang == 'fr' %} <span class="badge">FR</span>{% endif %}</button>
+        <div class="team-station">
+            <button type="button" class="team-station-play play-station-btn" data-station-id="{{ s.id }}" data-team="{{ t.slug }}" aria-label="Play {{ t.name }} on {{ st.title }}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{{ st.title }}{% if s.lang == 'fr' %} <span class="badge badge-muted">FR</span>{% endif %}</button>
+            {% include star-button.html id=s.id name=st.title %}
+        </div>
         {%- endfor %}
     </div>
-    {%- elsif playable.size == 1 %}
-    <button type="button" class="play-circle play-station-btn" data-station-id="{{ playable[0].id }}" data-team="{{ t.slug }}" aria-label="Play {{ t.name }}">
-        <svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
-        <svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-    </button>
     {%- endif %}
 </li>

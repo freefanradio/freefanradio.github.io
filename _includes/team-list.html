@@ -1,6 +1,6 @@
 {%- comment -%} Pass league="NHL" to list one league's teams (see team-row.html). {%- endcomment -%}
 {%- assign teams = site.data.teams | where: "league", include.league -%}
-<ul class="row-list">
+<ul class="row-list" data-fav-sort>
 {%- for team_item in teams %}
     {% include team-row.html t=team_item %}
 {%- endfor %}

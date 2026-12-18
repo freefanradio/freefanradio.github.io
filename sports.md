@@ -1,32 +1,34 @@
 ---
 layout: page
 title: "Sports Radio Stations"
-description: "Every sports radio station you can stream on FreeFanRadio.ca, by province, with one-tap live play."
+description: "Every sports radio station you can stream on FreeFanRadio.ca, A to Z, in English and French, with one-tap live play."
 permalink: /sports/
 ---
-{%- assign stations = site.stations | where_exp: "s", "s.hidden != true" -%}
-{%- assign provinces = "AB:Alberta,BC:British Columbia,MB:Manitoba,NB:New Brunswick,NL:Newfoundland and Labrador,NS:Nova Scotia,ON:Ontario,PE:Prince Edward Island,QC:Quebec,SK:Saskatchewan" | split: "," -%}
-{% for p in provinces %}
-{%- assign code = p | split: ":" | first -%}
-{%- assign label = p | split: ":" | last -%}
-{%- assign suffix = ", " | append: code -%}
-{%- assign in_province = stations | where_exp: "s", "s.location contains suffix" | sort: "title" -%}
-{%- if in_province.size > 0 %}
-<section class="section">
-    <h2 class="section-title">{{ label }}</h2>
-    <ul class="row-list">
-        {%- for s in in_province %}
-        <li>
-            <a class="row-main" href="{{ s.url | relative_url }}"><span class="row-title">{{ s.title }}</span><span class="row-sub">{{ s.frequency }} · {{ s.location }}</span></a>
-            <button type="button" class="play-circle play-station-btn" data-station-id="{{ s.station_id }}" aria-label="Play {{ s.title }}">
-                <svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
-                <svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+{%- assign stations = site.stations | where_exp: "s", "s.hidden != true" | sort: "title" -%}
+<div data-station-search>
+    <label class="search-box">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span class="visually-hidden">Search stations</span>
+        <input type="search" data-station-input placeholder="Station, city or frequency" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="chips league-chips" role="group" aria-label="Filter by language">
+        <button type="button" class="chip" data-lang-filter="" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-lang-filter="en" aria-pressed="false">English</button>
+        <button type="button" class="chip" data-lang-filter="fr" aria-pressed="false">Français</button>
+    </div>
+    <ul class="row-list station-list" data-fav-sort>
+        {%- for s in stations %}
+        <li class="station-row" data-search="{{ s.title | downcase }} {{ s.location | downcase }} {{ s.frequency | downcase }}" data-lang="{% if s.lang == 'fr' %}fr{% else %}en{% endif %}" data-stations="{{ s.station_id }}">
+            <button type="button" class="row-main station-play play-station-btn" data-station-id="{{ s.station_id }}" aria-label="Play {{ s.title }}">
+                <span class="row-title"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{{ s.title }}{% if s.lang == 'fr' %} <span class="badge badge-muted">FR</span>{% endif %}</span>
+                <span class="row-sub" data-station-sub="{{ s.station_id }}">{{ s.location }} · {{ s.genre }}</span>
             </button>
+            {%- include star-button.html id=s.station_id name=s.title %}
         </li>
         {%- endfor %}
     </ul>
-</section>
-{%- endif %}
-{% endfor %}
+    <p class="muted" data-search-empty hidden>No station found. Try a city or a frequency.</p>
+</div>
 
-<p class="muted small section">Looking for a specific team? <a href="{{ '/teams/' | relative_url }}">Find your team</a>.</p>
+<p class="muted small section">Station pages:
+{%- for s in stations %} <a href="{{ s.url | relative_url }}">{{ s.title }}</a>{% unless forloop.last %} ·{% endunless %}{% endfor %}</p>

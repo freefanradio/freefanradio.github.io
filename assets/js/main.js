@@ -6,7 +6,9 @@
  *
  * Saved in this browser only (localStorage):
  *   freefanradio_recent_stations  [{ id, lastPlayed }]   recently played stations
- *   ffr_my_teams                  ["team-slug", ...]      teams the listener follows
+ *   ffr_fav_stations              ["station-id", ...]     favorite stations (stars). A team counts as
+ *                                                         followed when one of its stations is starred.
+ *   ffr_my_teams                  ["team-slug", ...]      old followed teams, read once to seed favorites
  *   ffr_last                      { id, team }            last station, for one-tap resume
  */
 (function () {
@@ -63,17 +65,15 @@
         return Array.isArray(list) ? list.filter(slug => team(slug)) : [];
     }
 
-    function setFollow(slug, on) {
-        const list = myTeams().filter(s => s !== slug);
-        if (on) list.push(slug);
-        store.set(TEAMS_KEY, list);
-    }
-
     // A team's stations we can play; the listener's last pick for that team comes first
     const PREF_KEY = 'ffr_team_station';
     const playableOf = (slug) => { const t = team(slug); return t ? t.stations.filter(id => station(id)) : []; };
+    // Starred station first, then the listener's last pick, then the team's first station
     const firstStationOf = (slug) => {
         const ids = playableOf(slug);
+        const favs = store.get('ffr_fav_stations', []) || [];
+        const starred = ids.find(id => favs.includes(id));
+        if (starred) return starred;
         const pref = (store.get(PREF_KEY, {}) || {})[slug];
         return ids.includes(pref) ? pref : (ids[0] || null);
     };
@@ -83,6 +83,39 @@
         prefs[slug] = id;
         store.set(PREF_KEY, prefs);
     }
+    // ---------- Favorites: stations, not teams ----------
+    // Starring 98.5 FM (and not TSN 690) means "Canadiens, in French". Teams follow from stations.
+    const FAV_KEY = 'ffr_fav_stations';
+    function favStations() {
+        let list = store.get(FAV_KEY, null);
+        if (!Array.isArray(list)) {
+            // First run after the redesign: each followed team becomes its preferred station
+            list = [];
+            for (const slug of myTeams()) {
+                const ids = playableOf(slug);
+                const pref = (store.get(PREF_KEY, {}) || {})[slug];
+                const id = ids.includes(pref) ? pref : ids[0];
+                if (id && !list.includes(id)) list.push(id);
+            }
+            store.set(FAV_KEY, list);
+        }
+        return list.filter(id => station(id));
+    }
+    const isFav = (id) => favStations().includes(id);
+    function setFav(id, on) {
+        const list = favStations().filter(x => x !== id);
+        if (on) list.push(id);
+        store.set(FAV_KEY, list);
+    }
+    const favTeams = () => {
+        const favs = new Set(favStations());
+        return Object.values(teams()).filter(t => (t.stations || []).some(id => favs.has(id))).map(t => t.slug);
+    };
+    const isFr = (id) => {
+        const s = station(id);
+        return !!s && (s.lang === 'fr' || Object.values(teams()).some(t => (t.fr || []).includes(id)));
+    };
+
     // One button per station, shown when a team has more than one (e.g. English + French)
     function stationChips(slug) {
         const t = team(slug);
@@ -95,7 +128,7 @@
                 escapeHtml(station(id).name) + (fr.includes(id) ? ' <span class="badge">FR</span>' : '') + '</button>').join('') +
             '</div>';
     }
-    window.FFR = { firstStationOf, stationChips };
+    window.FFR = { firstStationOf, stationChips, favStations, favTeams, isFav, isFr, station, team };
 
     // ---------- Small UI helpers ----------
     const $ = (sel, root) => (root || document).querySelector(sel);
@@ -217,13 +250,12 @@
             else this.resume();
         },
 
-        // Followed teams first, then recent stations; one entry per station
+        // Favorite stations first, then recent stations; one entry per station
         queue() {
             const items = [];
             const seen = new Set();
-            for (const slug of myTeams()) {
-                const id = firstStationOf(slug);
-                if (id && !seen.has(id)) { seen.add(id); items.push({ id, team: slug }); }
+            for (const id of favStations()) {
+                if (!seen.has(id)) { seen.add(id); items.push({ id, team: null }); }
             }
             for (const id of recentIds()) {
                 if (!seen.has(id)) { seen.add(id); items.push({ id, team: null }); }
@@ -265,10 +297,12 @@
                 el.classList.toggle('is-live', this.status === 'live');
                 el.classList.toggle('is-loading', this.status === 'loading');
             }
-            $$('[data-player-title]').forEach(el => { el.textContent = this.headline(); });
+            $$('[data-player-title]').forEach(el => { el.textContent = s.name; });
+            $$('[data-player-fr]').forEach(el => { el.hidden = !isFr(s.id); });
             $$('[data-player-status]').forEach(el => {
-                el.textContent = t && this.status === 'live' ? 'Live · ' + s.name : statusText;
+                el.textContent = this.status === 'live' ? (t ? t.name : (s.genre || 'Radio')) + ' · Live' : statusText;
             });
+            renderStars();
             $$('[data-player-headline]').forEach(el => { el.textContent = this.headline(); });
             $$('[data-player-sub]').forEach(el => {
                 el.textContent = t ? s.name : [s.frequency, s.location].filter(Boolean).join(' · ');
@@ -410,48 +444,73 @@
     }
 
     // ---------- Page features (run on load and after every SPA navigation) ----------
-    function renderHome() {
-        const cards = $('[data-my-teams]');
-        if (cards) {
-            const followed = myTeams();
-            cards.innerHTML = followed.map(slug => {
-                const t = team(slug);
-                const id = firstStationOf(slug);
-                const s = station(id);
-                return '<div class="team-card">' +
-                    '<a class="team-card-main" href="' + escapeHtml(t.page) + '">' +
-                    '<span class="eyebrow">' + escapeHtml(t.league) + '</span>' +
-                    '<span class="team-card-name">' + escapeHtml(t.name) + '</span>' +
-                    '<span class="team-card-sub">' + escapeHtml(s ? s.name : 'No live stream yet') + '</span></a>' +
-                    (s ? '<button type="button" class="play-circle play-station-btn" data-station-id="' + escapeHtml(id) +
-                        '" data-team="' + escapeHtml(slug) + '" aria-label="Play ' + escapeHtml(t.name) + '">' +
-                        ICON_PLAY.replace(/22/g, '30') + ICON_PAUSE.replace(/22/g, '28') + '</button>' : '') +
-                    stationChips(slug) +
-                    '</div>';
-            }).join('');
-            const empty = $('[data-my-teams-empty]');
-            if (empty) empty.hidden = followed.length > 0;
-        }
+    function favRow(id) {
+        const s = station(id);
+        return '<button type="button" class="fav-row play-station-btn" data-station-id="' + escapeHtml(id) + '" aria-label="Play ' + escapeHtml(s.name) + '">' +
+            '<span class="fav-line"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+            '<span class="fav-name">' + escapeHtml(s.name) + '</span>' + (isFr(id) ? ' <span class="badge badge-muted">FR</span>' : '') + '</span>' +
+            '<span class="fav-sub" data-station-sub="' + escapeHtml(id) + '">' + escapeHtml(s.genre || s.location || '') + '</span></button>';
+    }
 
-        const recentWrap = $('[data-recent-wrap]');
-        const recent = $('[data-recent]');
-        if (recentWrap && recent) {
-            const ids = recentIds();
-            recentWrap.hidden = ids.length === 0;
-            recent.innerHTML = ids.map(id => '<button type="button" class="chip play-station-btn" data-station-id="' +
-                escapeHtml(id) + '">' + escapeHtml(station(id).name) + '</button>').join('');
+    function renderHome() {
+        const home = $('[data-home]');
+        document.body.classList.toggle('is-home', !!home);
+        if (home) {
+            const ids = favStations();
+            const wrap = $('[data-favs]', home);
+            const hint = $('[data-favs-hint]', home);
+            if (wrap) {
+                wrap.hidden = ids.length === 0;
+                $('[data-favs-list]', wrap).innerHTML = ids.map(favRow).join('');
+            }
+            if (hint) hint.hidden = ids.length > 0;
         }
         player.renderButtons();
     }
 
-    function renderFollowButtons() {
-        const followed = new Set(myTeams());
-        $$('[data-follow-team]').forEach(btn => {
-            const on = followed.has(btn.dataset.followTeam);
+    // Stars everywhere (rows, cards, station page, mini player), and starred items first in lists
+    function renderStars() {
+        const favs = new Set(favStations());
+        $$('[data-star-station]').forEach(btn => {
+            const on = favs.has(btn.dataset.starStation);
+            const name = btn.dataset.starName || '';
             btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            const label = btn.querySelector('[data-follow-label]');
-            if (label) label.textContent = on ? 'In your teams' : 'Add to your teams';
+            const label = btn.querySelector('[data-star-label]');
+            if (label) label.textContent = on ? 'In your favorites' : 'Add to favorites';
+            else btn.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + name + (on ? ' from favorites' : ' to favorites'));
         });
+        $$('[data-player-star]').forEach(btn => {
+            const on = !!player.stationId && favs.has(player.stationId);
+            btn.hidden = !player.stationId;
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', on ? 'Remove this station from favorites' : 'Add this station to favorites');
+        });
+        $$('[data-fav-sort]').forEach(list => {
+            const items = Array.from(list.children);
+            items.forEach((li, i) => { if (li.dataset.order == null) li.dataset.order = i; });
+            const starred = (li) => (li.dataset.stations || '').split(' ').some(id => favs.has(id)) ? 0 : 1;
+            items.sort((a, b) => starred(a) - starred(b) || a.dataset.order - b.dataset.order)
+                .forEach(li => list.appendChild(li));
+        });
+    }
+
+    // Stations tab: search + English / Français filter
+    const stationSearch = { lang: '' };
+    function applyStationSearch() {
+        const root = $('[data-station-search]');
+        if (!root) return;
+        const input = $('[data-station-input]', root);
+        const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const q = input ? norm(input.value.trim()) : '';
+        let any = false;
+        $$('li[data-search]', root).forEach(li => {
+            const hit = (!stationSearch.lang || li.dataset.lang === stationSearch.lang) && (!q || norm(li.dataset.search).includes(q));
+            li.hidden = !hit;
+            if (hit) any = true;
+        });
+        $$('[data-lang-filter]', root).forEach(b => b.setAttribute('aria-pressed', b.dataset.langFilter === stationSearch.lang ? 'true' : 'false'));
+        const empty = $('[data-search-empty]', root);
+        if (empty) empty.hidden = any;
     }
 
     const search = { league: '' };
@@ -480,9 +539,11 @@
 
     function initPage() {
         search.league = '';
+        stationSearch.lang = '';
         renderHome();
-        renderFollowButtons();
+        renderStars();
         applyTeamSearch();
+        applyStationSearch();
         player.renderButtons();
         document.dispatchEvent(new CustomEvent('ffr:page'));
     }
@@ -547,6 +608,19 @@
 
     // ---------- Events (delegated) ----------
     document.addEventListener('click', (e) => {
+        const star = e.target.closest('[data-star-station], [data-player-star]');
+        if (star) {
+            e.preventDefault();
+            const id = star.dataset.starStation || player.stationId;
+            if (!station(id)) return;
+            const on = !isFav(id);
+            setFav(id, on);
+            renderHome();
+            renderStars();
+            document.dispatchEvent(new CustomEvent('ffr:page'));
+            toast(on ? 'Added to favorites' : 'Removed from favorites');
+            return;
+        }
         const playBtn = e.target.closest('.play-station-btn');
         if (playBtn) {
             e.preventDefault();
@@ -567,21 +641,10 @@
         if (e.target.closest('[data-resume-go]')) { resumeScreen.hide(); player.resume(); fullPlayer.open(); return; }
         if (e.target.closest('[data-resume-dismiss]')) { resumeScreen.hide(); return; }
 
-        const follow = e.target.closest('[data-follow-team]');
-        if (follow) {
-            const slug = follow.dataset.followTeam;
-            const on = !myTeams().includes(slug);
-            setFollow(slug, on);
-            renderFollowButtons();
-            renderHome();
-            player.render();
-            document.dispatchEvent(new CustomEvent('ffr:page'));
-            toast(on ? 'Added to your teams on the home screen' : 'Removed from your teams');
-            return;
-        }
-
         const leagueBtn = e.target.closest('[data-league-filter]');
         if (leagueBtn) { search.league = leagueBtn.dataset.leagueFilter; applyTeamSearch(); return; }
+        const langBtn = e.target.closest('[data-lang-filter]');
+        if (langBtn) { stationSearch.lang = langBtn.dataset.langFilter; applyStationSearch(); return; }
 
         const a = e.target.closest('a[href]');
         if (router.shouldHandle(a, e)) {
@@ -593,6 +656,7 @@
 
     document.addEventListener('input', (e) => {
         if (e.target.matches('[data-search-input]')) applyTeamSearch();
+        if (e.target.matches('[data-station-input]')) applyStationSearch();
     });
 
     document.addEventListener('keydown', (e) => {

@@ -42,6 +42,7 @@ layout: default
             <svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
             <span data-label>Play live</span>
         </button>
+        <button type="button" class="btn btn-outline btn-block star-toggle" data-star-station="{{ page.station_id }}" data-star-name="{{ page.title | escape }}" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg><span data-star-label>Add to favorites</span></button>
     </header>
 
     {%- assign station_teams = "" | split: "" -%}

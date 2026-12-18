@@ -11,7 +11,8 @@
  *
  * Hooks: main.js fires `ffr:page` after each page render and `ffr:player`
  * after each player update; this file listens and fills:
- *   [data-tonight]        home "Tonight" section (followed teams)
+ *   [data-scores]         home "Scores": every game today that has a station on the site
+ *   [data-station-sub]    station rows: "● Game on: X at Y" while the station carries a live game
  *   [data-team-games]     team page next/live/last game
  *   [data-player-score]   score panel in the full-screen player
  *   [data-player-status]  mini-player line, when the current team is live
@@ -34,12 +35,9 @@
     const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    function myTeams() {
-        try {
-            const list = JSON.parse(localStorage.getItem('ffr_my_teams') || '[]');
-            return Array.isArray(list) ? list.filter(team) : [];
-        } catch (e) { return []; }
-    }
+    // "Your teams" = teams with a starred station (favorites are stations, see main.js)
+    const myTeams = () => (window.FFR && window.FFR.favTeams ? window.FFR.favTeams() : []);
+    const favStations = () => (window.FFR && window.FFR.favStations ? window.FFR.favStations() : []);
 
     // ---------- Fetch with cache + in-flight de-duplication ----------
     const cache = new Map();
@@ -188,29 +186,12 @@
     function badge(g) {
         if (g.state === 'in') return '<span class="game-badge is-live">Live' + (g.detail ? ' · ' + esc(g.detail) : '') + '</span>';
         if (g.state === 'post') return '<span class="game-badge">Final</span>';
-        return '<span class="game-badge">' + esc(isToday(g.start) ? 'Tonight · ' + when(g.start) : when(g.start)) + '</span>';
+        return '<span class="game-badge">' + esc(when(g.start)) + '</span>';
     }
 
     const ICON_PLAY = '<svg class="i-play" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>';
     const ICON_PAUSE = '<svg class="i-pause" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
     const stationName = (id) => (window.FFR_STATIONS && window.FFR_STATIONS[id] && window.FFR_STATIONS[id].name) || '';
-
-    function gameCard(t, g) {
-        const sid = window.FFR ? window.FFR.firstStationOf(t.slug) : (t.stations || [])[0];
-        const chips = window.FFR ? window.FFR.stationChips(t.slug) : '';
-        const scored = hasScore(g);
-        const line = (side, dim) => '<div class="game-line' + (dim ? ' dim' : '') + '"><span>' + esc(side.name) + '</span>' +
-            (scored ? '<span class="score">' + esc(side.score) + '</span>' : '') + '</div>';
-        return '<div class="game-card' + (g.state === 'in' ? ' is-live' : '') + '">' +
-            '<div class="game-top">' + badge(g) + '<span class="muted small">' + esc(t.league) + '</span></div>' +
-            '<div class="game-body"><a class="game-lines" href="' + esc(t.page) + '">' +
-            line(g.us, false) + line(g.them, true) + '</a>' +
-            (sid ? '<button type="button" class="play-circle play-station-btn" data-station-id="' + esc(sid) + '" data-team="' + esc(t.slug) +
-                '" aria-label="Play ' + esc(t.name) + '">' + ICON_PLAY + ICON_PAUSE + '</button>' : '') +
-            '</div>' +
-            (chips || (sid ? '<span class="game-sub">' + esc(stationName(sid)) + '</span>' : '<span class="game-sub">No live stream on FreeFanRadio yet</span>')) +
-            '</div>';
-    }
 
     function matchup(g) {
         const mid = g.state === 'pre'
@@ -224,24 +205,171 @@
     // ---------- Renderers ----------
     let renderToken = 0;
 
-    async function renderTonight(token) {
-        const wrap = $('[data-tonight]');
-        if (!wrap) return [];
-        const followed = myTeams().map(team);
-        const results = await Promise.all(followed.map(t => todayGame(t).then(g => ({ t, g })).catch(() => ({ t, g: null }))));
-        if (token !== renderToken) return [];
-        const active = results.filter(r => r.g && r.g.state !== 'post')
-            .sort((a, b) => (a.g.state === 'in' ? 0 : 1) - (b.g.state === 'in' ? 0 : 1) || a.g.start - b.g.start);
-        const done = results.filter(r => r.g && r.g.state === 'post');
-        $('[data-tonight-cards]', wrap).innerHTML = active.map(r => gameCard(r.t, r.g)).join('');
-        const earlier = $('[data-tonight-earlier]', wrap);
-        earlier.hidden = done.length === 0;
-        $('[data-tonight-earlier-list]', wrap).innerHTML = done.map(r =>
-            '<li><a class="row-main" href="' + esc(r.t.page) + '"><span class="row-title">' + esc(r.g.us.name + ' ' + (r.g.us.score ?? '') + ' · ' + r.g.them.name + ' ' + (r.g.them.score ?? '')) +
-            '</span><span class="row-sub">Final</span></a></li>').join('');
-        wrap.hidden = active.length === 0 && done.length === 0;
-        return results.map(r => r.g);
+    // ---------- Scores: all games today, every league with a station ----------
+    // Game: { id, league, start, state, detail, away: side, home: side, slugs: [team slugs we carry] }
+    // side: { abbr, name, score, slug }
+    function teamIndex(league) {
+        const byAbbr = {}, byEspn = {}, byTsdb = {};
+        Object.values(teams()).forEach(t => {
+            if (t.league !== league || !(t.stations || []).length) return;
+            if (t.abbr) byAbbr[t.abbr] = t;
+            if (t.espn_id) byEspn[String(t.espn_id)] = t;
+            if (t.tsdb) byTsdb[String(t.tsdb)] = t;
+        });
+        return { byAbbr, byEspn, byTsdb };
     }
+
+    function espnGame(ev, league, idx) {
+        const comp = ev.competitions && ev.competitions[0];
+        if (!comp) return null;
+        const type = ((comp.status || ev.status || {}).type) || {};
+        const sides = comp.competitors || [];
+        const side = (c) => {
+            if (!c || !c.team) return null;
+            const t = idx.byEspn[String(c.team.id)] || idx.byAbbr[c.team.abbreviation] || null;
+            return { abbr: c.team.abbreviation, name: c.team.shortDisplayName || c.team.name || c.team.abbreviation, score: espnScore(c), slug: t ? t.slug : null };
+        };
+        const away = side(sides.find(c => c.homeAway === 'away')), home = side(sides.find(c => c.homeAway === 'home'));
+        if (!away || !home) return null;
+        let detail = type.shortDetail || type.detail || '';
+        if (type.state === 'in') detail = detail.replace(/\s*-\s*/, ' ');
+        if (type.state === 'post') detail = /OT|SO/.test(detail) ? detail : 'Final';
+        return { id: league + ev.id, league, start: new Date(ev.date), state: type.state || 'pre', detail, away, home, slugs: [away.slug, home.slug].filter(Boolean) };
+    }
+
+    function tsdbGame(ev, idx) {
+        const start = new Date((ev.strTimestamp || (ev.dateEvent + 'T' + (ev.strTime || '00:00:00'))) + (/(Z|[+-]\d\d:?\d\d)$/.test(ev.strTimestamp || '') ? '' : 'Z'));
+        const status = ev.strStatus || '';
+        let state = 'pre';
+        if (CFL_DONE.test(status)) state = 'post';
+        else if (status && !/^(NS|Not Started|TBD|Postponed)$/i.test(status) && start <= new Date()) state = 'in';
+        const side = (id, name, score) => {
+            const t = idx.byTsdb[String(id)] || cflByTsdbId(id);
+            return { abbr: t ? t.abbr : (name || '').slice(0, 3).toUpperCase(), name: t ? t.name.split(' ').slice(-1)[0] : name, score, slug: t && (t.stations || []).length ? t.slug : null };
+        };
+        const away = side(ev.idAwayTeam, ev.strAwayTeam, ev.intAwayScore), home = side(ev.idHomeTeam, ev.strHomeTeam, ev.intHomeScore);
+        return { id: 'CFL' + ev.idEvent, league: 'CFL', start, state, detail: state === 'post' ? 'Final' : (state === 'in' ? status : ''), away, home, slugs: [away.slug, home.slug].filter(Boolean) };
+    }
+
+    async function leagueGames(league) {
+        const idx = teamIndex(league);
+        if (!Object.keys(idx.byAbbr).length && !Object.keys(idx.byTsdb).length) return [];
+        let games = [];
+        if (league === 'CFL') {
+            const now = new Date();
+            const days = [now, new Date(now.getTime() + 86400000)].map(d => d.toISOString().slice(0, 10));
+            const lists = await Promise.all(days.map(d => getJSON(TSDB + 'eventsday.php?d=' + d + '&l=' + TSDB_CFL, lastTodayTtl)));
+            games = lists.flatMap(j => (j && j.events) || []).map(ev => tsdbGame(ev, idx));
+        } else if (ESPN_PATH[league]) {
+            const j = await getJSON(ESPN + ESPN_PATH[league] + '/scoreboard', lastTodayTtl);
+            games = ((j && j.events) || []).map(ev => espnGame(ev, league, idx));
+        }
+        // Only games we can play, live now or on today's calendar (NFL's scoreboard holds the whole week)
+        const seen = new Set();
+        return games.filter(g => g && g.slugs.length && (g.state === 'in' || isToday(g.start)) && !seen.has(g.id) && seen.add(g.id));
+    }
+
+    async function todayAllGames() {
+        const leagues = Array.from(new Set(Object.values(teams()).filter(t => (t.stations || []).length).map(t => t.league)));
+        const lists = await Promise.all(leagues.map(l => leagueGames(l).catch(() => [])));
+        return lists.flat();
+    }
+
+    // The station a game card plays: a starred one among its teams, else your team's, else the home side's
+    function gameStations(g) {
+        const favs = favStations();
+        const mine = myTeams();
+        const ordered = g.slugs.slice().sort((a, b) => (mine.includes(a) ? 0 : 1) - (mine.includes(b) ? 0 : 1) || (a === g.home.slug ? 0 : 1) - (b === g.home.slug ? 0 : 1));
+        const all = [];
+        ordered.forEach(slug => (team(slug).stations || []).forEach(id => { if (!all.some(x => x.id === id)) all.push({ id, slug }); }));
+        // First starred station, in the order the listener starred them
+        const starredId = favs.find(id => all.some(x => x.id === id));
+        let primary = all.find(x => x.id === starredId);
+        if (!primary) {
+            const slug = ordered[0];
+            const id = window.FFR ? window.FFR.firstStationOf(slug) : all[0] && all[0].id;
+            primary = all.find(x => x.id === id) || all[0];
+        }
+        return { primary, others: all.filter(x => x !== primary) };
+    }
+
+    const isFr = (id) => !!(window.FFR && window.FFR.isFr && window.FFR.isFr(id));
+    const labelOf = (id) => stationName(id) + (isFr(id) ? ' (FR)' : '');
+
+    function scoreCard(g) {
+        const scored = g.state !== 'pre' && g.away.score != null && g.away.score !== '' && g.home.score != null && g.home.score !== '';
+        const a = Number(g.away.score), h = Number(g.home.score);
+        // Same colour for both teams; once someone leads, only the trailing side dims
+        const dimAway = scored && a < h, dimHome = scored && h < a;
+        const line = (side, dim) => '<div class="game-line' + (dim ? ' dim' : '') + '"><span>' + esc(side.name) + '</span>' +
+            (scored ? '<span class="score">' + esc(side.score) + '</span>' : '') + '</div>';
+        const st = gameStations(g);
+        const link = team(g.slugs[0]);
+        const others = st.others.map(x => stationName(x.id));
+        const sub = st.primary ? 'On ' + labelOf(st.primary.id) + (others.length ? ' · also on ' + others[0] + (others.length > 1 ? ' +' + (others.length - 1) : '') : '') : '';
+        return '<div class="game-card score-card' + (g.state === 'in' ? ' is-live' : '') + '">' +
+            '<div class="game-top">' + badge(g) + '<span class="muted small">' + esc(g.league) + '</span></div>' +
+            '<div class="game-body"><a class="game-lines" href="' + esc(link ? link.page : '/teams/') + '">' +
+            line(g.away, dimAway) + line(g.home, dimHome) + '</a>' +
+            (st.primary ? '<button type="button" class="play-circle play-station-btn" data-station-id="' + esc(st.primary.id) + '" data-team="' + esc(st.primary.slug) +
+                '" aria-label="Play ' + esc(g.away.name + ' at ' + g.home.name + ' on ' + stationName(st.primary.id)) + '">' + ICON_PLAY + ICON_PAUSE + '</button>' : '') +
+            '</div>' + (sub ? '<span class="game-sub">' + esc(sub) + '</span>' : '') + '</div>';
+    }
+
+    let scoreLeague = '';
+    let lastScoreGames = [];
+
+    function drawScores() {
+        const wrap = $('[data-scores]');
+        if (!wrap) return;
+        const games = lastScoreGames;
+        const mine = myTeams();
+        const rank = { in: 1, pre: 2, post: 3 };
+        const leagues = Array.from(new Set(games.map(g => g.league)));
+        if (!leagues.includes(scoreLeague)) scoreLeague = '';
+        // League chips only when there's more than one league today. No "All": tap again to clear.
+        $('[data-score-leagues]', wrap).innerHTML = leagues.length > 1 ? leagues.map(l =>
+            '<button type="button" class="chip chip-sm" data-score-league="' + esc(l) + '" aria-pressed="' + (l === scoreLeague) + '">' + esc(l) + '</button>').join('') : '';
+        // Your teams first, then live, then upcoming; finished games go to the bottom
+        const yours = (g) => (g.slugs.some(s => mine.includes(s)) ? 0 : 1);
+        const shown = games.filter(g => !scoreLeague || g.league === scoreLeague).sort((x, y) =>
+            (x.state === 'post') - (y.state === 'post') || yours(x) - yours(y) ||
+            rank[x.state] - rank[y.state] || x.start - y.start);
+        $('[data-score-cards]', wrap).innerHTML = shown.map(scoreCard).join('');
+        $('[data-scores-empty]', wrap).hidden = shown.length > 0;
+        if (window.radioPlayer && window.radioPlayer.renderButtons) window.radioPlayer.renderButtons();
+    }
+
+    // Station rows (Home favorites, Stations tab): "● Game on: X at Y" while that station carries a live game
+    function applyStationSubs() {
+        const live = lastScoreGames.filter(g => g.state === 'in');
+        $$('[data-station-sub]').forEach(el => {
+            if (el.dataset.orig == null) el.dataset.orig = el.textContent;
+            const id = el.dataset.stationSub;
+            const g = live.find(x => x.slugs.some(slug => (team(slug).stations || []).includes(id)));
+            el.classList.toggle('is-live', !!g);
+            el.textContent = g ? '● Game on: ' + g.away.name + ' at ' + g.home.name : el.dataset.orig;
+            const btn = el.closest('.play-station-btn');
+            if (btn && g) btn.dataset.team = g.slugs.find(slug => (team(slug).stations || []).includes(id));
+        });
+    }
+
+    async function renderScores(token) {
+        if (!$('[data-scores]') && !$('[data-station-sub]')) return [];
+        const games = await todayAllGames();
+        if (token !== renderToken) return [];
+        lastScoreGames = games;
+        drawScores();
+        applyStationSubs();
+        return games;
+    }
+
+    document.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-score-league]');
+        if (!chip) return;
+        scoreLeague = scoreLeague === chip.dataset.scoreLeague ? '' : chip.dataset.scoreLeague;
+        drawScores();
+    });
 
     async function renderTeamGames(token) {
         const wrap = $('[data-team-games]');
@@ -303,7 +431,7 @@
     async function update() {
         const token = ++renderToken;
         try {
-            const lists = await Promise.all([renderTonight(token), renderTeamGames(token), renderPlayerScore(token)]);
+            const lists = await Promise.all([renderScores(token), renderTeamGames(token), renderPlayerScore(token)]);
             const games = lists.flat().filter(Boolean);
             lastTodayTtl = liveTtl(games);
         } catch (e) { /* scores are optional */ }

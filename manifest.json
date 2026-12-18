@@ -79,8 +79,8 @@
       ]
     },
     {
-      "name": "My teams",
-      "short_name": "My teams",
+      "name": "Favorites",
+      "short_name": "Favorites",
       "url": "/?from=shortcut",
       "icons": [
         {
