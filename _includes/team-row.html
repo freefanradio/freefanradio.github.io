@@ -22,8 +22,9 @@ Pass t (a team from teams.yml). data-stations lets main.js put teams with a star
             {%- endif %}
         </a>
         {%- if playable.size == 1 -%}
-        {%- assign st = site.stations | where: "station_id", playable[0].id | first %}
-        {% include star-button.html id=playable[0].id name=st.title %}
+        {%- assign only_id = playable[0].id -%}
+        {%- assign st = site.stations | where: "station_id", only_id | first %}
+        {% include star-button.html id=only_id name=st.title %}
         {%- endif %}
     </div>
     {%- if playable.size > 1 %}
