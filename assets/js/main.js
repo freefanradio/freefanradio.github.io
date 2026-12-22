@@ -184,7 +184,8 @@
     }
 
     // ---------- Listening time (Google Analytics) ----------
-    // One listen = one station, from the first sound until pause, station change, error or leaving.
+    // One listen = one station, from the first sound until pause, station change or leaving. A network
+    // cut that reconnects stays the same listen (end_reason "error" = stopped while still cut off).
     //   listen_end        sent once per listen, with listen_seconds (audio really heard, not buffering)
     //   listen_heartbeat  every 10 min, so GA's 30-min inactivity limit doesn't split a long listen
     // Phones can kill the page without warning, so progress is also saved in this browser and
@@ -212,24 +213,37 @@
         },
 
         begin(audio, stationId, teamSlug) {
-            if (this.now) return; // back from buffering: same listen
+            if (this.now) { // back from buffering or from a reconnect: same listen
+                if (this.now.from === null) this.now.from = audio.currentTime;
+                return;
+            }
             this.now = {
                 key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 station: stationId, team: teamSlug || '', from: audio.currentTime,
-                seconds: 0, saved: 0, beat: 0
+                seconds: 0, base: 0, saved: 0, beat: 0, stored: false
             };
+        },
+
+        // The connection is about to be replaced, and currentTime will restart from 0
+        hold(audio) {
+            const l = this.now;
+            if (!l || l.from === null) return;
+            this.tick(audio);
+            l.base = l.seconds;
+            l.from = null;
         },
 
         // currentTime only advances while sound plays, so stalls and a sleeping laptop don't count
         tick(audio) {
             const l = this.now;
-            if (!l) return;
-            l.seconds = Math.max(l.seconds, audio.currentTime - l.from);
+            if (!l || l.from === null) return;
+            l.seconds = Math.max(l.seconds, l.base + audio.currentTime - l.from);
             if (l.seconds - l.saved >= this.SAVE_EVERY) {
                 l.saved = l.seconds;
                 const all = store.get(this.KEY, {}) || {};
                 all[l.key] = { station: l.station, team: l.team, seconds: l.seconds, at: Date.now() };
                 store.set(this.KEY, all);
+                l.stored = !!(store.get(this.KEY, {}) || {})[l.key];
             }
             if (l.seconds - l.beat >= this.HEARTBEAT_EVERY) {
                 l.beat = l.seconds;
@@ -244,6 +258,8 @@
             this.tick(audio);
             this.now = null;
             const all = store.get(this.KEY, {}) || {};
+            // Cut off for so long that another tab already reported this listen
+            if (l.stored && !all[l.key]) return;
             delete all[l.key];
             store.set(this.KEY, all);
             this.report(l, reason);
@@ -265,41 +281,72 @@
         audio: new Audio(),
         stationId: null,
         teamSlug: null,
-        status: 'idle', // idle | loading | live | paused | error
-        pending: false,  // a play() is connecting
-        failSent: false, // play_error already sent for this try
-        slowTimer: null,
+        status: 'idle', // idle | loading | live | paused
+        pending: false,  // connecting: ignore the 'pause' events that changing src fires
+
+        // Reconnecting. Once the listener presses play, we keep trying until they press pause:
+        // at once, then after 1, 2, 4, 8, 15, 30 s, then every 60 s for as long as it takes.
+        RETRY_DELAYS: [0, 1, 2, 4, 8, 15, 30, 60], // seconds; the last one repeats forever
+        STALL_MS: 8000,         // was playing, no sound for this long = cut
+        STALL_SUSPECT_MS: 3000, // same, just after the phone changed network
+        STABLE_MS: 10000,       // sound back for this long = recovered, next cut starts over
+        wanted: false,     // the listener wants sound
+        cut: null,         // { at, tries, backAt } while cut off (backAt: sound just came back)
+        attempt: 0,        // number of the current connection, so late errors of old ones are ignored
+        attemptAt: 0,
+        connecting: false, // the current connection hasn't played or failed yet
+        retryTimer: null,
+        lastSound: 0,      // when currentTime last moved
+        lastTime: 0,
+        suspectUntil: 0,
 
         init() {
             this.audio.preload = 'none';
             const a = this.audio;
             a.addEventListener('playing', () => {
+                if (!this.wanted && !this.pending) this.wanted = true; // resumed by the system
                 this.pending = false;
-                clearTimeout(this.slowTimer);
-                this.failSent = false;
+                this.connecting = false;
+                this.lastSound = Date.now();
+                this.lastTime = a.currentTime;
+                if (this.cut && !this.cut.backAt) this.cut.backAt = Date.now();
                 listening.begin(a, this.stationId, this.teamSlug);
                 this.setStatus('live');
             });
-            a.addEventListener('timeupdate', () => listening.tick(a));
+            a.addEventListener('timeupdate', () => { listening.tick(a); this.checkSound(); });
             window.addEventListener('pagehide', () => listening.end(a, 'leave'));
             listening.recover();
-            a.addEventListener('waiting', () => { if (this.status !== 'paused') this.setStatus('loading'); });
-            a.addEventListener('stalled', () => { if (this.status === 'live') this.setStatus('loading'); });
-            // Changing src fires a 'pause' while we are connecting; ignore it until playback starts
+            a.addEventListener('waiting', () => { if (this.status === 'live') this.setStatus('loading'); });
             a.addEventListener('pause', () => {
-                if (this.pending || this.status === 'error') return;
-                // The station's server closing the stream also arrives here, as "ended"
-                if (a.ended) this.trackError('drop');
-                listening.end(a, a.ended ? 'error' : 'pause');
+                if (this.pending || !this.wanted) return;
+                // The server closing the stream ("ended"), or the browser giving up while
+                // starved of data, is a cut. Otherwise it is a phone call, headphones unplugged...
+                if (a.ended || this.status === 'loading') { this.fail('drop', this.attempt); return; }
+                this.wanted = false;
+                this.cut = null;
+                listening.end(a, 'pause');
                 this.setStatus('paused');
             });
             a.addEventListener('error', () => {
-                if (!a.getAttribute('src')) return; // we cleared src ourselves
-                this.pending = false;
-                this.trackError(listening.now ? 'drop' : 'start');
-                listening.end(a, 'error');
-                this.setStatus('error');
+                if (!a.error || !a.getAttribute('src')) return; // src was cleared or replaced
+                this.fail(listening.now ? 'drop' : 'start', this.attempt);
             });
+
+            // Dead connections often stay silent without any error, so watch the sound itself
+            setInterval(() => this.watch(), 1000);
+            // Network back, network changed, or app reopened: don't wait for the next retry
+            window.addEventListener('online', () => this.networkChanged());
+            const net = navigator.connection;
+            if (net && net.addEventListener) {
+                let type = net.type;
+                net.addEventListener('change', () => { // also fires for simple speed changes
+                    if (net.type === type) return;
+                    type = net.type;
+                    if (type !== 'none') this.networkChanged();
+                });
+            }
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) this.retryNow(); });
+            window.addEventListener('pageshow', () => this.retryNow());
 
             if ('mediaSession' in navigator) {
                 const ms = navigator.mediaSession;
@@ -320,13 +367,76 @@
             }
         },
 
-        // play_error, once per try. error_stage: start (never played), timeout (no sound
-        // after 20 s, may still connect) or drop (stopped by itself while playing)
-        trackError(stage) {
-            clearTimeout(this.slowTimer);
-            if (this.failSent) return;
-            this.failSent = true;
-            track('play_error', { station_id: this.stationId, team: this.teamSlug || '', error_stage: stage });
+        // The current connection failed. stage: start (never played), timeout (no answer) or
+        // drop (cut while playing). Sent to GA once per cut, not once per retry.
+        fail(stage, attempt) {
+            if (!this.wanted || attempt !== this.attempt || this.retryTimer) return;
+            this.connecting = false;
+            this.pending = true;
+            listening.hold(this.audio);
+            if (!this.cut) {
+                this.cut = { at: Date.now(), tries: 0, backAt: 0 };
+                track('play_error', { station_id: this.stationId, team: this.teamSlug || '', error_stage: stage });
+            }
+            this.cut.backAt = 0;
+            const wait = this.RETRY_DELAYS[Math.min(this.cut.tries, this.RETRY_DELAYS.length - 1)];
+            this.cut.tries++;
+            this.retryTimer = setTimeout(() => this.connect(), wait * 1000);
+            this.setStatus('loading');
+        },
+
+        retryNow() {
+            if (!this.wanted || !this.cut || this.cut.backAt) return;
+            if (this.connecting && Date.now() - this.attemptAt < 3000) return; // just tried
+            this.cut.tries = 0;
+            this.connect();
+        },
+
+        networkChanged() {
+            if (!this.wanted) return;
+            this.suspectUntil = Date.now() + 30000;
+            this.retryNow();
+        },
+
+        // Did the sound move forward since last time?
+        checkSound() {
+            const t = this.audio.currentTime;
+            if (this.pending || t === this.lastTime) return;
+            this.lastTime = t;
+            this.lastSound = Date.now();
+            if (this.status === 'loading') this.setStatus('live');
+            const c = this.cut;
+            if (c && c.backAt && Date.now() - c.backAt >= this.STABLE_MS) {
+                this.cut = null;
+                track('play_recovered', {
+                    station_id: this.stationId, team: this.teamSlug || '',
+                    silence_seconds: Math.max(1, Math.round((c.backAt - c.at) / 1000))
+                });
+            }
+        },
+
+        watch() {
+            if (!this.wanted) return;
+            const now = Date.now();
+            if (this.connecting) {
+                // First try and later retries get longer, for slow networks
+                const limit = this.cut && this.cut.tries <= 3 ? 15000 : 20000;
+                if (now - this.attemptAt > limit) this.fail(listening.now ? 'drop' : 'timeout', this.attempt);
+            } else if (!this.pending) {
+                this.checkSound();
+                const limit = now < this.suspectUntil ? this.STALL_SUSPECT_MS : this.STALL_MS;
+                if (now - this.lastSound > limit) this.fail('drop', this.attempt);
+            }
+            if (this.cut && this.status === 'loading') { // the message changes as the cut gets longer
+                const text = this.loadingText();
+                if (text !== this.shownText) this.render();
+            }
+        },
+
+        loadingText() {
+            if (!this.cut) return 'Connecting…';
+            if (navigator.onLine === false) return 'No network · will reconnect';
+            return Date.now() - this.cut.at < 60000 ? 'Reconnecting…' : 'Not responding · still trying…';
         },
 
         play(id, teamSlug) {
@@ -344,36 +454,53 @@
         start() {
             const s = station(this.stationId);
             if (!s) return;
-            // Always (re)connect to the live edge instead of resuming a stale buffer
             listening.end(this.audio, 'switch');
+            this.wanted = true;
+            this.cut = null;
+            this.connect();
+            track('play_station', { station_id: this.stationId, team: this.teamSlug || '' });
+        },
+
+        // Always connect to the live edge instead of resuming a stale buffer
+        connect() {
+            const s = station(this.stationId);
+            if (!s) return;
+            clearTimeout(this.retryTimer);
+            this.retryTimer = null;
+            listening.hold(this.audio);
+            const attempt = ++this.attempt;
+            this.attemptAt = Date.now();
+            this.connecting = true;
             this.pending = true;
-            this.failSent = false;
-            clearTimeout(this.slowTimer);
-            this.slowTimer = setTimeout(() => this.trackError('timeout'), 20000);
             this.audio.src = s.url;
             this.setStatus('loading');
             const p = this.audio.play();
             if (p && p.catch) {
                 p.catch(err => {
-                    if (err && err.name === 'NotAllowedError') {
-                        this.pending = false;
-                        clearTimeout(this.slowTimer);
-                        this.setStatus('paused');
+                    if (!err || err.name === 'AbortError' || attempt !== this.attempt || !this.wanted) return;
+                    if (err.name === 'NotAllowedError' && !(this.cut && document.hidden)) {
+                        // The browser wants a tap. (In the background, keep trying: see visibilitychange)
+                        this.stop('error');
                         toast('Tap play to start listening');
-                    } else if (err && err.name !== 'AbortError') {
-                        this.pending = false;
-                        this.trackError('start');
-                        this.setStatus('error');
+                    } else {
+                        this.fail(listening.now ? 'drop' : 'start', attempt);
                     }
                 });
             }
-            if (typeof gtag === 'function') gtag('event', 'play_station', { station_id: this.stationId, team: this.teamSlug || '' });
         },
 
         pause() {
+            this.stop(this.cut && !this.cut.backAt ? 'error' : 'pause');
+        },
+
+        stop(reason) {
+            clearTimeout(this.retryTimer);
+            this.retryTimer = null;
+            this.wanted = false;
             this.pending = false;
-            clearTimeout(this.slowTimer);
-            listening.end(this.audio, 'pause');
+            this.connecting = false;
+            this.cut = null;
+            listening.end(this.audio, reason);
             this.setStatus('paused');
             this.audio.pause();
             // Drop the connection so we don't keep downloading a live stream
@@ -427,9 +554,9 @@
             if (!s) return;
             const t = team(this.teamSlug);
             const statusText = {
-                idle: 'Ready', loading: 'Connecting…', live: 'Live', paused: 'Paused · tap play to resume',
-                error: 'Stream unavailable · tap play to retry'
+                idle: 'Ready', loading: this.loadingText(), live: 'Live', paused: 'Paused · tap play to resume'
             }[this.status];
+            this.shownText = statusText;
 
             for (const el of [$('#miniPlayer'), $('#fullPlayer')]) {
                 if (!el) continue;
@@ -447,7 +574,7 @@
                 el.textContent = t ? s.name : [s.frequency, s.location].filter(Boolean).join(' · ');
             });
             $$('[data-player-badge]').forEach(el => {
-                el.textContent = { live: 'Live', loading: 'Connecting', paused: 'Paused', error: 'Unavailable', idle: 'Ready' }[this.status];
+                el.textContent = { live: 'Live', loading: this.cut ? 'Reconnecting' : 'Connecting', paused: 'Paused', idle: 'Ready' }[this.status];
             });
             $$('[data-player-toggle]').forEach(el => {
                 el.setAttribute('aria-label', this.status === 'live' || this.status === 'loading' ? 'Pause' : 'Play');
