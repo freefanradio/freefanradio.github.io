@@ -10,6 +10,7 @@
  *                                                         followed when one of its stations is starred.
  *   ffr_my_teams                  ["team-slug", ...]      old followed teams, read once to seed favorites
  *   ffr_last                      { id, team }            last station, for one-tap resume
+ *   ffr_listens                   { key: {...} }          listens in progress, see "Listening time"
  */
 (function () {
     'use strict';
@@ -157,6 +158,108 @@
     const ICON_PLAY = '<svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>';
     const ICON_PAUSE = '<svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 
+    // ---------- Google Analytics events ----------
+    function track(name, data) {
+        if (typeof gtag === 'function') gtag('event', name, data);
+    }
+
+    // search_no_result: what people look for and don't find. Sent once typing stops.
+    let missTimer = null;
+    let lastMiss = '';
+    function trackSearchMiss(input, area) {
+        clearTimeout(missTimer);
+        const root = input.closest('[data-team-search], [data-station-search]');
+        const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const term = input.value.trim().toLowerCase().slice(0, 40);
+        // Never send what looks like an email address or a phone number
+        if (!root || term.length < 2 || /@|\d{5}/.test(term.replace(/[\s().-]/g, ''))) return;
+        // Look at every row, so a league or language filter doesn't count as "not found"
+        const q = norm(input.value.trim());
+        if ($$('li[data-search]', root).some(li => norm(li.dataset.search).includes(q))) return;
+        missTimer = setTimeout(() => {
+            if (term === lastMiss) return;
+            lastMiss = term;
+            track('search_no_result', { search_term: term, search_area: area });
+        }, 1500);
+    }
+
+    // ---------- Listening time (Google Analytics) ----------
+    // One listen = one station, from the first sound until pause, station change, error or leaving.
+    //   listen_end        sent once per listen, with listen_seconds (audio really heard, not buffering)
+    //   listen_heartbeat  every 10 min, so GA's 30-min inactivity limit doesn't split a long listen
+    // Phones can kill the page without warning, so progress is also saved in this browser and
+    // a listen that never got its listen_end is sent on the next visit (end_reason "recovered").
+    const listening = {
+        KEY: 'ffr_listens',
+        SAVE_EVERY: 15,           // seconds of audio
+        HEARTBEAT_EVERY: 600,     // seconds of audio
+        STALE_MS: 10 * 60 * 1000, // not updated for this long = its page is gone (not just another tab)
+        now: null,
+
+        bucket(sec) {
+            const min = sec / 60;
+            return min < 1 ? '0-1 min' : min < 5 ? '1-5 min' : min < 15 ? '5-15 min' : min < 30 ? '15-30 min' :
+                min < 60 ? '30-60 min' : min < 120 ? '1-2 h' : '2 h+';
+        },
+
+        report(l, reason) {
+            const sec = Math.round(l.seconds);
+            if (sec < 1) return;
+            track('listen_end', {
+                station_id: l.station, team: l.team, listen_seconds: sec,
+                listen_length: this.bucket(sec), end_reason: reason
+            });
+        },
+
+        begin(audio, stationId, teamSlug) {
+            if (this.now) return; // back from buffering: same listen
+            this.now = {
+                key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                station: stationId, team: teamSlug || '', from: audio.currentTime,
+                seconds: 0, saved: 0, beat: 0
+            };
+        },
+
+        // currentTime only advances while sound plays, so stalls and a sleeping laptop don't count
+        tick(audio) {
+            const l = this.now;
+            if (!l) return;
+            l.seconds = Math.max(l.seconds, audio.currentTime - l.from);
+            if (l.seconds - l.saved >= this.SAVE_EVERY) {
+                l.saved = l.seconds;
+                const all = store.get(this.KEY, {}) || {};
+                all[l.key] = { station: l.station, team: l.team, seconds: l.seconds, at: Date.now() };
+                store.set(this.KEY, all);
+            }
+            if (l.seconds - l.beat >= this.HEARTBEAT_EVERY) {
+                l.beat = l.seconds;
+                track('listen_heartbeat', { station_id: l.station, team: l.team });
+            }
+        },
+
+        // Call before the audio's src changes
+        end(audio, reason) {
+            const l = this.now;
+            if (!l) return;
+            this.tick(audio);
+            this.now = null;
+            const all = store.get(this.KEY, {}) || {};
+            delete all[l.key];
+            store.set(this.KEY, all);
+            this.report(l, reason);
+        },
+
+        recover() {
+            const all = store.get(this.KEY, {}) || {};
+            const lost = Object.keys(all).filter(k => Date.now() - all[k].at > this.STALE_MS);
+            if (!lost.length) return;
+            const items = lost.map(k => all[k]);
+            lost.forEach(k => delete all[k]);
+            store.set(this.KEY, all);
+            items.forEach(l => this.report(l, 'recovered'));
+        }
+    };
+
     // ---------- Player ----------
     const player = {
         audio: new Audio(),
@@ -164,18 +267,37 @@
         teamSlug: null,
         status: 'idle', // idle | loading | live | paused | error
         pending: false,  // a play() is connecting
+        failSent: false, // play_error already sent for this try
+        slowTimer: null,
 
         init() {
             this.audio.preload = 'none';
             const a = this.audio;
-            a.addEventListener('playing', () => { this.pending = false; this.setStatus('live'); });
+            a.addEventListener('playing', () => {
+                this.pending = false;
+                clearTimeout(this.slowTimer);
+                this.failSent = false;
+                listening.begin(a, this.stationId, this.teamSlug);
+                this.setStatus('live');
+            });
+            a.addEventListener('timeupdate', () => listening.tick(a));
+            window.addEventListener('pagehide', () => listening.end(a, 'leave'));
+            listening.recover();
             a.addEventListener('waiting', () => { if (this.status !== 'paused') this.setStatus('loading'); });
             a.addEventListener('stalled', () => { if (this.status === 'live') this.setStatus('loading'); });
             // Changing src fires a 'pause' while we are connecting; ignore it until playback starts
-            a.addEventListener('pause', () => { if (!this.pending && this.status !== 'error') this.setStatus('paused'); });
+            a.addEventListener('pause', () => {
+                if (this.pending || this.status === 'error') return;
+                // The station's server closing the stream also arrives here, as "ended"
+                if (a.ended) this.trackError('drop');
+                listening.end(a, a.ended ? 'error' : 'pause');
+                this.setStatus('paused');
+            });
             a.addEventListener('error', () => {
                 if (!a.getAttribute('src')) return; // we cleared src ourselves
                 this.pending = false;
+                this.trackError(listening.now ? 'drop' : 'start');
+                listening.end(a, 'error');
                 this.setStatus('error');
             });
 
@@ -198,6 +320,15 @@
             }
         },
 
+        // play_error, once per try. error_stage: start (never played), timeout (no sound
+        // after 20 s, may still connect) or drop (stopped by itself while playing)
+        trackError(stage) {
+            clearTimeout(this.slowTimer);
+            if (this.failSent) return;
+            this.failSent = true;
+            track('play_error', { station_id: this.stationId, team: this.teamSlug || '', error_stage: stage });
+        },
+
         play(id, teamSlug) {
             const s = station(id);
             if (!s) return;
@@ -214,7 +345,11 @@
             const s = station(this.stationId);
             if (!s) return;
             // Always (re)connect to the live edge instead of resuming a stale buffer
+            listening.end(this.audio, 'switch');
             this.pending = true;
+            this.failSent = false;
+            clearTimeout(this.slowTimer);
+            this.slowTimer = setTimeout(() => this.trackError('timeout'), 20000);
             this.audio.src = s.url;
             this.setStatus('loading');
             const p = this.audio.play();
@@ -222,10 +357,12 @@
                 p.catch(err => {
                     if (err && err.name === 'NotAllowedError') {
                         this.pending = false;
+                        clearTimeout(this.slowTimer);
                         this.setStatus('paused');
                         toast('Tap play to start listening');
                     } else if (err && err.name !== 'AbortError') {
                         this.pending = false;
+                        this.trackError('start');
                         this.setStatus('error');
                     }
                 });
@@ -235,6 +372,8 @@
 
         pause() {
             this.pending = false;
+            clearTimeout(this.slowTimer);
+            listening.end(this.audio, 'pause');
             this.setStatus('paused');
             this.audio.pause();
             // Drop the connection so we don't keep downloading a live stream
@@ -615,6 +754,7 @@
             if (!station(id)) return;
             const on = !isFav(id);
             setFav(id, on);
+            track(on ? 'favorite_add' : 'favorite_remove', { station_id: id });
             renderHome();
             renderStars();
             document.dispatchEvent(new CustomEvent('ffr:page'));
@@ -655,8 +795,8 @@
     });
 
     document.addEventListener('input', (e) => {
-        if (e.target.matches('[data-search-input]')) applyTeamSearch();
-        if (e.target.matches('[data-station-input]')) applyStationSearch();
+        if (e.target.matches('[data-search-input]')) { applyTeamSearch(); trackSearchMiss(e.target, 'teams'); }
+        if (e.target.matches('[data-station-input]')) { applyStationSearch(); trackSearchMiss(e.target, 'stations'); }
     });
 
     document.addEventListener('keydown', (e) => {
