@@ -10,6 +10,7 @@
  *                                                         followed when one of its stations is starred.
  *   ffr_my_teams                  ["team-slug", ...]      old followed teams, read once to seed favorites
  *   ffr_last                      { id, team }            last station, for one-tap resume
+ *   ffr_no_stats                  1                       "Don't count my visits" (Info page), read in default.html
  *   ffr_listens                   { key: {...} }          listens in progress, see "Listening time"
  */
 (function () {
@@ -187,6 +188,7 @@
     // One listen = one station, from the first sound until pause, station change or leaving. A network
     // cut that reconnects stays the same listen (end_reason "error" = stopped while still cut off).
     //   listen_end        sent once per listen, with listen_seconds (audio really heard, not buffering)
+    //   listen_5min       once per listen, when it reaches 5 minutes: a real listener (key event in GA)
     //   listen_heartbeat  every 10 min, so GA's 30-min inactivity limit doesn't split a long listen
     // Phones can kill the page without warning, so progress is also saved in this browser and
     // a listen that never got its listen_end is sent on the next visit (end_reason "recovered").
@@ -194,6 +196,7 @@
         KEY: 'ffr_listens',
         SAVE_EVERY: 15,           // seconds of audio
         HEARTBEAT_EVERY: 600,     // seconds of audio
+        REAL_AFTER: 300,          // seconds of audio
         STALE_MS: 10 * 60 * 1000, // not updated for this long = its page is gone (not just another tab)
         now: null,
 
@@ -220,7 +223,7 @@
             this.now = {
                 key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 station: stationId, team: teamSlug || '', from: audio.currentTime,
-                seconds: 0, base: 0, saved: 0, beat: 0, stored: false
+                seconds: 0, base: 0, saved: 0, beat: 0, real: false, stored: false
             };
         },
 
@@ -244,6 +247,10 @@
                 all[l.key] = { station: l.station, team: l.team, seconds: l.seconds, at: Date.now() };
                 store.set(this.KEY, all);
                 l.stored = !!(store.get(this.KEY, {}) || {})[l.key];
+            }
+            if (!l.real && l.seconds >= this.REAL_AFTER) {
+                l.real = true;
+                track('listen_5min', { station_id: l.station, team: l.team });
             }
             if (l.seconds - l.beat >= this.HEARTBEAT_EVERY) {
                 l.beat = l.seconds;
@@ -803,11 +810,31 @@
         if (empty) empty.hidden = any;
     }
 
+    // Info page: leave this browser out of Google Analytics (also how the owner skips his own visits)
+    const statsOff = () => !!store.get('ffr_no_stats', null);
+    function renderStatsToggle() {
+        $$('[data-stats-toggle]').forEach(b => {
+            b.setAttribute('aria-pressed', statsOff() ? 'true' : 'false');
+            b.textContent = statsOff() ? 'Not counted · tap to undo' : "Don't count my visits";
+        });
+    }
+    function toggleStats() {
+        const off = !statsOff();
+        try {
+            if (off) localStorage.setItem('ffr_no_stats', '1');
+            else localStorage.removeItem('ffr_no_stats');
+        } catch (e) { /* private mode */ }
+        if (window.FFR_GA_OFF) window[window.FFR_GA_OFF] = statsOff();
+        renderStatsToggle();
+        toast(off === statsOff() ? (off ? 'Your visits are no longer counted here' : 'Your visits are counted again') : 'Your browser blocks saving this choice');
+    }
+
     function initPage() {
         search.league = '';
         stationSearch.lang = '';
         renderHome();
         renderStars();
+        renderStatsToggle();
         applyTeamSearch();
         applyStationSearch();
         player.renderButtons();
@@ -908,6 +935,7 @@
         if (e.target.closest('[data-resume-go]')) { resumeScreen.hide(); player.resume(); fullPlayer.open(); return; }
         if (e.target.closest('[data-resume-dismiss]')) { resumeScreen.hide(); return; }
 
+        if (e.target.closest('[data-stats-toggle]')) { toggleStats(); return; }
         const leagueBtn = e.target.closest('[data-league-filter]');
         if (leagueBtn) { search.league = leagueBtn.dataset.leagueFilter; applyTeamSearch(); return; }
         const langBtn = e.target.closest('[data-lang-filter]');

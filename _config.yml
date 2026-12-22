@@ -64,6 +64,11 @@ defaults:
     values:
       layout: "page"
       author: "FreeFanRadio.ca"
+      image:            # shown when a link is shared
+        path: /assets/share/home.png
+        width: 1200
+        height: 630
+        alt: "FreeFanRadio.ca: your team, on the radio"
   - scope:
       path: ""
       type: "stations"
@@ -71,6 +76,11 @@ defaults:
       layout: "station"
       author: "FreeFanRadio.ca"
       category: "sports-radio"
+      image:            # shown when a link is shared
+        path: /assets/share/home.png
+        width: 1200
+        height: 630
+        alt: "FreeFanRadio.ca: your team, on the radio"
 
 # Exclude from build (won't be deployed)
 exclude:

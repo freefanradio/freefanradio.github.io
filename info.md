@@ -33,6 +33,10 @@ We respect your privacy. The only data we collect is:
 - Basic website analytics (page views, device types, which stations are played or starred and for how long, playback errors, and searches that find nothing)
 - Your recent radio stations (stored locally on your device only)
 
+Prefer not to be counted? This turns the analytics off in this browser or app only:
+
+<button type="button" class="chip" data-stats-toggle aria-pressed="false">Don't count my visits</button>
+
 ## Contact
 
 If you have any questions, concerns, or content removal requests, please contact us through our official social media channels or submit an issue on our GitHub repository.

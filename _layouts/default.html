@@ -30,6 +30,9 @@
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
+        // "Don't count my visits" on the Info page (see main.js)
+        window.FFR_GA_OFF = 'ga-disable-{{ site.google_analytics }}';
+        try { if (localStorage.getItem('ffr_no_stats')) window[window.FFR_GA_OFF] = true; } catch (e) { /* private mode */ }
         gtag('js', new Date());
         gtag('config', '{{ site.google_analytics }}');
     </script>
