@@ -13,6 +13,10 @@ permalink: /football/
 
 {% include team-list.html league="NFL" %}
 
+## NCAA College Football Radio in Canada
+
+{% include team-list.html league="NCAAF" %}
+
 [Search all teams](/teams/)
 
 ## Featured Football Stations

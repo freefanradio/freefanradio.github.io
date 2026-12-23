@@ -9,7 +9,7 @@ layout: default
     "@context": "https://schema.org",
     "@type": "SportsTeam",
     "name": {{ team.name | jsonify }},
-    "sport": {% case team.league %}{% when 'NHL' %}"Ice hockey"{% when 'MLB' %}"Baseball"{% when 'NBA' %}"Basketball"{% when 'MLS' %}"Soccer"{% else %}"Football"{% endcase %},
+    "sport": {% case team.league %}{% when 'NHL' %}"Ice hockey"{% when 'MLB' %}"Baseball"{% when 'NBA', 'NCAAB' %}"Basketball"{% when 'MLS' %}"Soccer"{% else %}"Football"{% endcase %},
     "memberOf": {"@type": "SportsOrganization", "name": {{ team.league | jsonify }}},
     "url": "{{ site.url }}{{ page.url }}"
 },

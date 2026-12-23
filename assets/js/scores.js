@@ -1,7 +1,7 @@
 /* FreeFanRadio scores.
  *
  * Sources (fetched from the browser, no server needed):
- *   NHL, NFL, NBA, MLB, MLS  ESPN public scoreboard + team schedule (unofficial, undocumented)
+ *   NHL, NFL, NBA, MLB, MLS, NCAAF, NCAAB  ESPN public scoreboard + team schedule (unofficial, undocumented)
  *   CFL                 TheSportsDB free API (key "123"), because ESPN's CFL feed is stale
  *
  * Scores are a bonus: every failure is silent and the score areas stay hidden.
@@ -21,7 +21,9 @@
     'use strict';
 
     const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
-    const ESPN_PATH = { NHL: 'hockey/nhl', NFL: 'football/nfl', NBA: 'basketball/nba', MLB: 'baseball/mlb', MLS: 'soccer/usa.1' };
+    const ESPN_PATH = { NHL: 'hockey/nhl', NFL: 'football/nfl', NBA: 'basketball/nba', MLB: 'baseball/mlb', MLS: 'soccer/usa.1', NCAAF: 'football/college-football', NCAAB: 'basketball/mens-college-basketball' };
+    // College scoreboards only list ranked teams unless a group (all of Division I) is asked for
+    const ESPN_QUERY = { NCAAF: '?groups=80&limit=300', NCAAB: '?groups=50&limit=400' };
     const TSDB = 'https://www.thesportsdb.com/api/v1/json/123/';
     const TSDB_CFL = '4405';
     const POLL_EVERY = 60 * 1000;
@@ -71,7 +73,7 @@
         const status = comp.status || ev.status || {};
         const type = status.type || {};
         const sides = comp.competitors || [];
-        const us = sides.find(c => c.team && c.team.abbreviation === t.abbr);
+        const us = sides.find(c => c.team && (t.espn_id ? String(c.team.id) === String(t.espn_id) : c.team.abbreviation === t.abbr));
         const them = sides.find(c => c !== us);
         if (!us || !them) return null;
         let detail = type.shortDetail || type.detail || '';
@@ -124,6 +126,18 @@
     }
     let lastTodayTtl = SLOW_TTL;
 
+    // College scoreboards are big (over 1 MB), so load them only on a day one of our schools plays
+    const isCollege = (league) => !!ESPN_QUERY[league];
+    async function schedule(t) {
+        return getJSON(ESPN + ESPN_PATH[t.league] + '/teams/' + (t.espn_id || t.abbr.toLowerCase()) + '/schedule', SCHEDULE_TTL);
+    }
+    async function playsToday(t) {
+        const j = await schedule(t);
+        // Late games end after midnight: look 6 hours back too
+        return ((j && j.events) || []).some(ev => { const d = new Date(ev.date); return isToday(d) || (d < new Date() && Date.now() - d < 6 * 3600 * 1000); });
+    }
+    const scoreboard = (league) => getJSON(ESPN + ESPN_PATH[league] + '/scoreboard' + (ESPN_QUERY[league] || ''), lastTodayTtl);
+
     // Today's game for a team (live, upcoming today, or finished today)
     async function todayGame(t) {
         if (!t || !t.abbr) return null;
@@ -139,7 +153,8 @@
         }
         const path = ESPN_PATH[t.league];
         if (!path) return null;
-        const j = await getJSON(ESPN + path + '/scoreboard', lastTodayTtl);
+        if (isCollege(t.league) && !(await playsToday(t))) return null;
+        const j = await scoreboard(t.league);
         const games = ((j && j.events) || []).map(ev => fromEspn(ev, t)).filter(Boolean);
         return games.find(g => g.state === 'in') || games.find(g => isToday(g.start)) || null;
     }
@@ -161,7 +176,7 @@
         }
         const path = ESPN_PATH[t.league];
         if (!path) return { next: null, last: null };
-        const j = await getJSON(ESPN + path + '/teams/' + (t.espn_id || t.abbr.toLowerCase()) + '/schedule', SCHEDULE_TTL);
+        const j = await schedule(t);
         const games = ((j && j.events) || []).map(ev => fromEspn(ev, t)).filter(Boolean).sort((a, b) => a.start - b.start);
         return {
             next: games.find(g => g.state !== 'post' && g.start.getTime() > now - 6 * 3600 * 1000) || null,
@@ -212,8 +227,9 @@
         const byAbbr = {}, byEspn = {}, byTsdb = {};
         Object.values(teams()).forEach(t => {
             if (t.league !== league || !(t.stations || []).length) return;
-            if (t.abbr) byAbbr[t.abbr] = t;
+            // With an ESPN id, match on that alone: abbreviations repeat among 350 colleges
             if (t.espn_id) byEspn[String(t.espn_id)] = t;
+            else if (t.abbr) byAbbr[t.abbr] = t;
             if (t.tsdb) byTsdb[String(t.tsdb)] = t;
         });
         return { byAbbr, byEspn, byTsdb };
@@ -253,7 +269,7 @@
 
     async function leagueGames(league) {
         const idx = teamIndex(league);
-        if (!Object.keys(idx.byAbbr).length && !Object.keys(idx.byTsdb).length) return [];
+        if (![idx.byAbbr, idx.byEspn, idx.byTsdb].some(m => Object.keys(m).length)) return [];
         let games = [];
         if (league === 'CFL') {
             const now = new Date();
@@ -261,7 +277,8 @@
             const lists = await Promise.all(days.map(d => getJSON(TSDB + 'eventsday.php?d=' + d + '&l=' + TSDB_CFL, lastTodayTtl)));
             games = lists.flatMap(j => (j && j.events) || []).map(ev => tsdbGame(ev, idx));
         } else if (ESPN_PATH[league]) {
-            const j = await getJSON(ESPN + ESPN_PATH[league] + '/scoreboard', lastTodayTtl);
+            if (isCollege(league) && !(await Promise.all(Object.values(idx.byEspn).map(playsToday))).some(Boolean)) return [];
+            const j = await scoreboard(league);
             games = ((j && j.events) || []).map(ev => espnGame(ev, league, idx));
         }
         // Only games we can play, live now or on today's calendar (NFL's scoreboard holds the whole week)

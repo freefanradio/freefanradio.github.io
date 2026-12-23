@@ -1,8 +1,8 @@
 # Single source of truth for team pages (/teams/<slug>/).
 # stations: use `id:` for a station in _stations/ (gets a Play button),
 # or `name:` for a station we don't stream yet. `lang: fr` marks French.
-# abbr: scoreboard code (ESPN abbreviation for NHL/NFL/NBA/MLB/MLS); espn_id: ESPN team id when the
-# schedule needs it (MLS); tsdb: TheSportsDB team id (CFL scores).
+# abbr: scoreboard code (ESPN abbreviation for NHL/NFL/NBA/MLB/MLS/NCAAF/NCAAB); espn_id: ESPN team id when the
+# schedule needs it (MLS, NCAAF, NCAAB); tsdb: TheSportsDB team id (CFL scores).
 # Add a team = add an entry here. Update `checked:` when you re-verify.
 
 - slug: toronto-maple-leafs
@@ -103,6 +103,50 @@
   stations:
     - name: 97.1 The Ticket Detroit (flagship)
   note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County.
+
+- slug: chicago-blackhawks
+  name: Chicago Blackhawks
+  league: NHL
+  abbr: CHI
+  city: Chicago
+  aka: [Hawks, Blackhawks]
+  checked: 2026-12
+  stations:
+    - id: wgn720
+  note: WGN 720 carried the live Blackhawks call when we tested from Canada.
+
+- slug: minnesota-wild
+  name: Minnesota Wild
+  league: NHL
+  abbr: MIN
+  city: Saint Paul
+  aka: [Wild]
+  checked: 2026-12
+  stations:
+    - id: kfan1003
+  note: KFAN 100.3 carried the live Wild call when we tested from Canada. It is an iHeart station, and iHeart blocks some games outside its area, so availability can change by game.
+
+- slug: seattle-kraken
+  name: Seattle Kraken
+  league: NHL
+  abbr: SEA
+  city: Seattle
+  aka: [Kraken]
+  checked: 2026-12
+  stations:
+    - id: kjr950
+  note: KJR 950 carried the live Kraken call when we tested from Canada. It is an iHeart station, and iHeart blocks some games outside its area, so availability can change by game.
+
+- slug: los-angeles-kings
+  name: Los Angeles Kings
+  league: NHL
+  abbr: LA
+  city: Los Angeles
+  aka: [Kings, LA Kings]
+  checked: 2026-12
+  stations:
+    - id: klaa830
+  note: KLAA 830 carries some Kings games, not all of them. It played the live Kings call when we tested from Canada. Check lakings.com for the station of each game.
 
 - slug: toronto-argonauts
   name: Toronto Argonauts
@@ -363,3 +407,52 @@
   stations:
     - id: kjr950
   note: KJR 950 carried the live Sounders call when we tested from Canada. KJR is an iHeart station, and iHeart blocks some play-by-play outside its area, so availability can change by match.
+
+- slug: washington-huskies-football
+  name: Washington Huskies Football
+  league: NCAAF
+  abbr: WASH
+  espn_id: 264
+  city: Seattle
+  aka: [Huskies, UW, Dawgs]
+  checked: 2026-12
+  stations:
+    - id: kpug1170
+    - id: kela1470
+  note: KPUG 1170 and KELA 1470 both carried the live Huskies call when we tested from Canada.
+
+- slug: alabama-crimson-tide-football
+  name: Alabama Crimson Tide Football
+  league: NCAAF
+  abbr: ALA
+  espn_id: 333
+  city: Tuscaloosa
+  aka: [Bama, Crimson Tide, Roll Tide]
+  checked: 2026-12
+  stations:
+    - id: wafn927
+  note: WAFN 92.7 carried the live Alabama call when we tested from Canada.
+
+- slug: ohio-state-buckeyes-basketball
+  name: Ohio State Buckeyes Basketball
+  league: NCAAB
+  abbr: OSU
+  espn_id: 194
+  city: Columbus
+  aka: [Buckeyes, Ohio State]
+  checked: 2026-12
+  stations:
+    - id: wmrn1490
+  note: WMRN 1490 carried the live Buckeyes men's basketball call when we tested from Canada. It is an iHeart station, and iHeart blocks some games outside its area, so availability can change by game.
+
+- slug: syracuse-orange-basketball
+  name: Syracuse Orange Basketball
+  league: NCAAB
+  abbr: SYR
+  espn_id: 183
+  city: Syracuse
+  aka: [Orange, Cuse, Syracuse]
+  checked: 2026-12
+  stations:
+    - id: waub1590
+  note: WAUB 1590 carried the live Syracuse men's basketball call when we tested from Canada.
