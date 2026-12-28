@@ -1217,6 +1217,322 @@
     - id: wafn927
   note: WAFN 92.7 carried the live Alabama call when we tested from Canada.
 
+- slug: arizona-wildcats-football
+  name: Arizona Wildcats Football
+  league: NCAAF
+  abbr: "ARIZ"
+  espn_id: 12
+  city: Tucson
+  aka: ["Arizona", "Wildcats"]
+  checked: 2026-12
+  stations:
+    - id: khyt1075
+    - id: kvwm970
+
+- slug: auburn-tigers-football
+  name: Auburn Tigers Football
+  league: NCAAF
+  abbr: "AUB"
+  espn_id: 2
+  city: Auburn
+  aka: ["Auburn", "War Eagle"]
+  checked: 2026-12
+  stations:
+    - id: wtdr927
+    - id: waao937
+
+- slug: baylor-bears-football
+  name: Baylor Bears Football
+  league: NCAAF
+  abbr: "BAY"
+  espn_id: 239
+  city: Waco
+  aka: ["Baylor", "Bears"]
+  checked: 2026-12
+  stations:
+    - id: krzi1660
+    - id: ksky660
+
+- slug: clemson-tigers-football
+  name: Clemson Tigers Football
+  league: NCAAF
+  abbr: "CLEM"
+  espn_id: 228
+  city: Clemson
+  aka: ["Clemson", "Tigers"]
+  checked: 2026-12
+  stations:
+    - id: wrhi1340
+    - id: wkdk1240
+
+- slug: duke-blue-devils-football
+  name: Duke Blue Devils Football
+  league: NCAAF
+  abbr: "DUKE"
+  espn_id: 150
+  city: Durham
+  aka: ["Duke", "Blue Devils"]
+  checked: 2026-12
+  stations:
+    - id: wdnc620
+    - id: wzky1580
+
+- slug: florida-gators-football
+  name: Florida Gators Football
+  league: NCAAF
+  abbr: "FLA"
+  espn_id: 57
+  city: Gainesville
+  aka: ["Florida", "Gators"]
+  checked: 2026-12
+  stations:
+    - id: wruf850
+    - id: wwjb1450
+
+- slug: georgia-bulldogs-football
+  name: Georgia Bulldogs Football
+  league: NCAAF
+  abbr: "UGA"
+  espn_id: 61
+  city: Athens
+  aka: ["Georgia", "UGA", "Dawgs"]
+  checked: 2026-12
+  stations:
+    - id: wlbb1330
+    - id: wsb750
+
+- slug: iowa-hawkeyes-football
+  name: Iowa Hawkeyes Football
+  league: NCAAF
+  abbr: "IOWA"
+  espn_id: 2294
+  city: Iowa City
+  aka: ["Iowa", "Hawkeyes", "Hawks"]
+  checked: 2026-12
+  stations:
+    - id: kuoo1039
+    - id: ksib1013
+
+- slug: iowa-state-cyclones-football
+  name: Iowa State Cyclones Football
+  league: NCAAF
+  abbr: "ISU"
+  espn_id: 66
+  city: Ames
+  aka: ["Iowa State", "Cyclones", "ISU"]
+  checked: 2026-12
+  stations:
+    - id: kcim1380
+    - id: kiic967
+
+- slug: kentucky-wildcats-football
+  name: Kentucky Wildcats Football
+  league: NCAAF
+  abbr: "UK"
+  espn_id: 96
+  city: Lexington
+  aka: ["Kentucky", "UK", "Wildcats"]
+  checked: 2026-12
+  stations:
+    - id: wkdz1065
+    - id: wcmi927
+
+- slug: louisville-cardinals-football
+  name: Louisville Cardinals Football
+  league: NCAAF
+  abbr: "LOU"
+  espn_id: 97
+  city: Louisville
+  aka: ["Louisville", "Cards"]
+  checked: 2026-12
+  stations:
+    - id: wkdo987
+
+- slug: lsu-tigers-football
+  name: LSU Tigers Football
+  league: NCAAF
+  abbr: "LSU"
+  espn_id: 99
+  city: Baton Rouge
+  aka: ["LSU", "Tigers", "Geaux Tigers"]
+  checked: 2026-12
+  stations:
+    - id: ksyl970
+    - id: wdgl981
+
+- slug: miami-hurricanes-football
+  name: Miami Hurricanes Football
+  league: NCAAF
+  abbr: "MIA"
+  espn_id: 2390
+  city: Miami
+  aka: ["Miami", "Canes", "The U"]
+  checked: 2026-12
+  stations:
+    - id: wjxl1010
+
+- slug: missouri-tigers-football
+  name: Missouri Tigers Football
+  league: NCAAF
+  abbr: "MIZ"
+  espn_id: 142
+  city: Columbia
+  aka: ["Missouri", "Mizzou"]
+  checked: 2026-12
+  stations:
+    - id: ktgr1580
+    - id: ktrs550
+
+- slug: nebraska-cornhuskers-football
+  name: Nebraska Cornhuskers Football
+  league: NCAAF
+  abbr: "NEB"
+  espn_id: 158
+  city: Lincoln
+  aka: ["Nebraska", "Huskers"]
+  checked: 2026-12
+  stations:
+    - id: kbbn953
+
+- slug: notre-dame-fighting-irish-football
+  name: Notre Dame Fighting Irish Football
+  league: NCAAF
+  abbr: "ND"
+  espn_id: 87
+  city: South Bend
+  aka: ["Notre Dame", "Fighting Irish", "Irish"]
+  checked: 2026-12
+  stations:
+    - id: wbdc1009
+    - id: wsbt960
+
+- slug: oklahoma-sooners-football
+  name: Oklahoma Sooners Football
+  league: NCAAF
+  abbr: "OU"
+  espn_id: 201
+  city: Norman
+  aka: ["Oklahoma", "Sooners", "OU"]
+  checked: 2026-12
+  stations:
+    - id: kref1400
+    - id: kned1150
+
+- slug: oklahoma-state-cowboys-football
+  name: Oklahoma State Cowboys Football
+  league: NCAAF
+  abbr: "OKST"
+  espn_id: 197
+  city: Stillwater
+  aka: ["Oklahoma State", "Cowboys", "Pokes"]
+  checked: 2026-12
+  stations:
+    - id: knid1071
+    - id: kwon1400
+
+- slug: ole-miss-rebels-football
+  name: Ole Miss Rebels Football
+  league: NCAAF
+  abbr: "MISS"
+  espn_id: 145
+  city: Oxford
+  aka: ["Ole Miss", "Rebels", "Mississippi"]
+  checked: 2026-12
+  stations:
+    - id: wjdr983
+
+- slug: oregon-ducks-football
+  name: Oregon Ducks Football
+  league: NCAAF
+  abbr: "ORE"
+  espn_id: 2483
+  city: Eugene
+  aka: ["Oregon", "Ducks"]
+  checked: 2026-12
+  stations:
+    - id: kbnd1110
+
+- slug: penn-state-nittany-lions-football
+  name: Penn State Nittany Lions Football
+  league: NCAAF
+  abbr: "PSU"
+  espn_id: 213
+  city: State College
+  aka: ["Penn State", "Nittany Lions"]
+  checked: 2026-12
+  stations:
+    - id: wntp990
+
+- slug: south-carolina-gamecocks-football
+  name: South Carolina Gamecocks Football
+  league: NCAAF
+  abbr: "SC"
+  espn_id: 2579
+  city: Columbia
+  aka: ["South Carolina", "Gamecocks"]
+  checked: 2026-12
+  stations:
+    - id: wrhm1071
+    - id: wrix1031
+
+- slug: texas-longhorns-football
+  name: Texas Longhorns Football
+  league: NCAAF
+  abbr: "TEX"
+  espn_id: 251
+  city: Austin
+  aka: ["Texas", "Longhorns", "Horns"]
+  checked: 2026-12
+  stations:
+    - id: krod600
+    - id: kbst1490
+
+- slug: usc-trojans-football
+  name: USC Trojans Football
+  league: NCAAF
+  abbr: "USC"
+  espn_id: 30
+  city: Los Angeles
+  aka: ["USC", "Trojans", "Southern California"]
+  checked: 2026-12
+  stations:
+    - id: kshp1400
+    - id: kspn710
+
+- slug: utah-utes-football
+  name: Utah Utes Football
+  league: NCAAF
+  abbr: "UTAH"
+  espn_id: 254
+  city: Salt Lake City
+  aka: ["Utah", "Utes"]
+  checked: 2026-12
+  stations:
+    - id: kall700
+
+- slug: wake-forest-demon-deacons-football
+  name: Wake Forest Demon Deacons Football
+  league: NCAAF
+  abbr: "WAKE"
+  espn_id: 154
+  city: Winston-Salem
+  aka: ["Wake Forest", "Demon Deacons"]
+  checked: 2026-12
+  stations:
+    - id: wtob980
+
+- slug: wisconsin-badgers-football
+  name: Wisconsin Badgers Football
+  league: NCAAF
+  abbr: "WIS"
+  espn_id: 275
+  city: Madison
+  aka: ["Wisconsin", "Badgers"]
+  checked: 2026-12
+  stations:
+    - id: wdmp993
+    - id: wwis997
+
 - slug: ohio-state-buckeyes-basketball
   name: Ohio State Buckeyes Basketball
   league: NCAAB

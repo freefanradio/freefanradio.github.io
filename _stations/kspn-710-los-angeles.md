@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://live.amperwave.net/direct/goodkarma-kspnamaac-ibc"
 teams:
   - "Los Angeles Lakers"
+  - "USC Trojans Football"
 ---
 
 ## About ESPN LA 710

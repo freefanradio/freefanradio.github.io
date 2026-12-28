@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://playerservices.streamtheworld.com/api/livestream-redirect/WSBTAMAAC.aac"
 teams:
   - "Indianapolis Colts"
+  - "Notre Dame Fighting Irish Football"
 ---
 
 ## About WSBT 960 South Bend
