@@ -11,7 +11,7 @@
  *
  * Hooks: main.js fires `ffr:page` after each page render and `ffr:player`
  * after each player update; this file listens and fills:
- *   [data-scores]         home "Scores": every game today that has a station on the site
+ *   [data-scores]         home "Scores": today's games that have a station on the site, one league at a time
  *   [data-station-sub]    station rows: "● Game on: X at Y" while the station carries a live game
  *   [data-team-games]     team page next/live/last game
  *   [data-player-score]   score panel in the full-screen player
@@ -378,7 +378,14 @@
             '</div>' + foot + '</div>';
     }
 
-    let scoreLeague = '';
+    // Home shows one league at a time: the last one the listener chose, NHL on a first visit.
+    // No game there today: the next league with games, without forgetting their choice.
+    const LEAGUE_ORDER = ['NHL', 'NFL', 'CFL', 'MLB', 'NBA', 'MLS', 'NCAAF', 'NCAAB'];
+    const LEAGUE_KEY = 'ffr_league';
+    let scoreLeague = 'NHL';
+    try { scoreLeague = localStorage.getItem(LEAGUE_KEY) || 'NHL'; } catch (e) { /* private mode */ }
+    let leagueWrap = null; // the Home page the buttons were ordered for
+    let leagueOrder = [];  // stays the same while Home is open, so buttons don't jump around
     let lastScoreGames = [];
 
     function drawScores() {
@@ -387,17 +394,27 @@
         const games = lastScoreGames;
         const mine = myTeams();
         const rank = { in: 1, pre: 2, post: 3 };
-        const leagues = Array.from(new Set(games.map(g => g.league)));
-        if (!leagues.includes(scoreLeague)) scoreLeague = '';
-        // League chips only when there's more than one league today. No "All": tap again to clear.
-        $('[data-score-leagues]', wrap).innerHTML = leagues.length > 1 ? leagues.map(l =>
-            '<button type="button" class="chip chip-sm" data-score-league="' + esc(l) + '" aria-pressed="' + (l === scoreLeague) + '">' + esc(l) + '</button>').join('') : '';
-        // Your teams first, then live, then upcoming; finished games go to the bottom.
-        // College games come after the pro games: there can be dozens on a Saturday.
+        const withGames = new Set(games.map(g => g.league));
+        const shownLeague = withGames.has(scoreLeague) ? scoreLeague : LEAGUE_ORDER.find(l => withGames.has(l));
+        if (leagueWrap !== wrap || !leagueOrder.length) {
+            // Home was just opened: the league shown comes first, then the fixed order
+            leagueWrap = wrap;
+            leagueOrder = LEAGUE_ORDER.slice().sort((a, b) => (b === shownLeague) - (a === shownLeague));
+        }
+        const leagues = leagueOrder.filter(l => withGames.has(l));
+        // League buttons only when there's more than one league today
+        const bar = $('[data-score-leagues]', wrap);
+        if (bar.dataset.leagues !== leagues.join()) {
+            bar.dataset.leagues = leagues.join();
+            bar.innerHTML = leagues.length > 1 ? leagues.map(l =>
+                '<button type="button" class="chip chip-sm" data-score-league="' + esc(l) + '">' + esc(l) + '</button>').join('') : '';
+        }
+        $$('[data-score-league]', bar).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scoreLeague === shownLeague)));
+        // Your teams first, then live, then upcoming; finished games go to the bottom
         const yours = (g) => (g.slugs.some(s => mine.includes(s)) ? 0 : 1);
-        const shown = games.filter(g => !scoreLeague || g.league === scoreLeague).sort((x, y) =>
+        const shown = games.filter(g => g.league === shownLeague).sort((x, y) =>
             (x.state === 'post') - (y.state === 'post') || yours(x) - yours(y) ||
-            rank[x.state] - rank[y.state] || isCollege(x.league) - isCollege(y.league) || x.start - y.start);
+            rank[x.state] - rank[y.state] || x.start - y.start);
         $('[data-score-cards]', wrap).innerHTML = shown.map(scoreCard).join('');
         $('[data-scores-empty]', wrap).hidden = shown.length > 0;
         if (window.radioPlayer && window.radioPlayer.renderButtons) window.radioPlayer.renderButtons();
@@ -430,8 +447,12 @@
     document.addEventListener('click', (e) => {
         const chip = e.target.closest('[data-score-league]');
         if (!chip) return;
-        scoreLeague = scoreLeague === chip.dataset.scoreLeague ? '' : chip.dataset.scoreLeague;
+        if (chip.getAttribute('aria-pressed') === 'true') return;
+        scoreLeague = chip.dataset.scoreLeague;
+        try { localStorage.setItem(LEAGUE_KEY, scoreLeague); } catch (e) { /* private mode */ }
         drawScores();
+        const list = $('[data-scores-scroll]');
+        if (list) list.scrollTop = 0;
     });
 
     // Tuner arrows: if this game is playing, switch right away; otherwise only select
