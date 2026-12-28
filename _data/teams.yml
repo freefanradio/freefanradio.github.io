@@ -413,6 +413,17 @@
     - id: kboy957
   note: Oregon affiliate KBOY 95.7 carried the live 49ers call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
 
+- slug: dallas-cowboys
+  name: Dallas Cowboys
+  league: NFL
+  abbr: DAL
+  city: Dallas
+  aka: [Cowboys, America's Team, Boys]
+  checked: 2026-12
+  stations:
+    - id: kbst1490
+  note: Texas affiliate KBST 1490 carried the live Cowboys call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
+
 - slug: toronto-blue-jays
   name: Toronto Blue Jays
   league: MLB
