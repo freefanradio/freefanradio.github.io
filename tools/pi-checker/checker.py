@@ -392,8 +392,11 @@ BLOCK = re.compile(
 # (strong terms count 2, weak terms 1) per sport
 SPORT_TERMS = {
     "hockey": (r"puck|face ?off|power ?play|penalty kill|blue ?line|slap ?shot|wrist ?shot|wrister|icing|offsides?"
-               r"|goaltender|goalie|crease|defenseman|short[- ]handed|empty net|one[- ]timer|neutral zone|top shelf",
-               r"shot|save|saved|period|zone|net|boards|rebound|glove|stick|skate|circle|goal|pass|corner|point"),
+               r"|goaltender|goalie|crease|defen[cs]eman|short[- ]?handed|empty net|one[- ]timer|neutral zone|top shelf"
+               r"|(five|5)[- ]hole|butterfly|(first|second|third|1st|2nd|3rd) period|breakaway|odd[- ]man rush"
+               r"|forecheck\w*|backhand\w*|penalty box|takeaway|hockey game|line change|between the pipes",
+               r"shot|save|saved|period|zone|net|boards|rebound|glove|stick|skates?|circle|goal|goals|scored|pass"
+               r"|corner|point|hockey|shift|bench|checked|on the ice|center"),
     "football": (r"line of scrimmage|first down|second down|third down|fourth down|first and|second and|third and"
                  r"|fourth and|touchdown|field goal|end zone|quarterback|handoff|shotgun|snap|blitz|sack|interception"
                  r"|incomplete|punt|kickoff|running back|wide receiver|red zone|two[- ]minute warning|flag on the play",

@@ -1205,6 +1205,18 @@
     - id: kela1470
   note: KPUG 1170 and KELA 1470 both carried the live Huskies call when we tested from Canada.
 
+- slug: virginia-tech-hokies-football
+  name: Virginia Tech Hokies Football
+  league: NCAAF
+  abbr: VT
+  espn_id: 259
+  city: Blacksburg
+  aka: [Hokies, Virginia Tech, VT]
+  checked: 2026-12
+  stations:
+    - id: wbbc935
+  note: WBBC 93.5 carried the live Hokies call when we tested from Canada.
+
 - slug: alabama-crimson-tide-football
   name: Alabama Crimson Tide Football
   league: NCAAF
