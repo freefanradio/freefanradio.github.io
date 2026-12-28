@@ -330,10 +330,11 @@
   abbr: DET
   city: Detroit
   aka: [Lions]
-  checked: 2026-10
+  checked: 2026-12
   stations:
+    - id: widl921
     - name: 97.1 The Ticket Detroit (flagship)
-  note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County. NFL play-by-play isn't always allowed on online streams.
+  note: WIDL 92.1 is new here and not confirmed yet. If you don't hear the game, it may be blocked in Canada. 97.1 The Ticket's FM signal reaches Windsor and much of Essex County. NFL play-by-play isn't always allowed on online streams.
 
 - slug: seattle-seahawks
   name: Seattle Seahawks
@@ -423,6 +424,18 @@
   stations:
     - id: kbst1490
   note: Texas affiliate KBST 1490 carried the live Cowboys call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
+
+- slug: new-york-giants
+  name: New York Giants
+  league: NFL
+  abbr: NYG
+  city: New York
+  aka: [Giants, G-Men, NYG, Big Blue]
+  checked: 2026-12
+  stations:
+    - id: wgva1240
+    - id: waub1590
+  note: WGVA 1240 and WAUB 1590 are new for Giants games and not confirmed yet. If one doesn't have the game, try the other. It may be blocked in Canada.
 
 - slug: toronto-blue-jays
   name: Toronto Blue Jays

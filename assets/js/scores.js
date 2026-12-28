@@ -307,7 +307,46 @@
             const id = window.FFR ? window.FFR.firstStationOf(slug) : all[0] && all[0].id;
             primary = all.find(x => x.id === id) || all[0];
         }
-        return { primary, others: all.filter(x => x !== primary) };
+        return { primary, all };
+    }
+
+    // ---------- Station tuner: one line on a game card, arrows go to the previous / next station ----------
+    const picks = {}; // game id -> station id chosen with the arrows
+    const playingIn = (all) => {
+        const p = window.radioPlayer;
+        if (!p || (p.status !== 'live' && p.status !== 'loading')) return null;
+        return all.find(x => x.id === p.stationId && (!p.teamSlug || x.slug === p.teamSlug)) || null;
+    };
+    // The station a card shows: the one playing, else the one picked with the arrows, else the usual first choice
+    function shownStation(g) {
+        const { primary, all } = gameStations(g);
+        const current = playingIn(all) || all.find(x => x.id === picks[g.id]) || primary;
+        return { all, current, index: all.indexOf(current) };
+    }
+
+    const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    // "WGVA 1240 Geneva" -> "WGVA 1240"
+    function shortName(id) {
+        const name = stationName(id);
+        const city = String((window.FFR_STATIONS[id] || {}).location || '').split(',')[0];
+        return city && plain(name).endsWith(' ' + plain(city)) ? name.slice(0, name.length - city.length - 1) : name;
+    }
+    // "WGVA 1240 Geneva" -> "WGVA"; stations without call letters keep their short name
+    const callSign = (id) => (stationName(id).match(/^[CKW][A-Z]{2,3}(?= )/) || [shortName(id)])[0];
+    const codeOf = (x) => ((team(x.slug) || {}).abbr || '') + (isFr(x.id) ? ' · FR' : '');
+
+    function tuner(g, st) {
+        const arrow = (step) => {
+            const x = st.all[st.index + step];
+            if (!x) return '<span></span>';
+            const next = step > 0;
+            const icon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="' + (next ? 'M5 12h14M13 6l6 6-6 6' : 'M19 12H5M11 6l-6 6 6 6') + '"/></svg>';
+            const text = '<span class="tuner-side"><span>' + esc(callSign(x.id)) + '</span><small>' + esc(codeOf(x)) + '</small></span>';
+            return '<button type="button" class="tuner-btn' + (next ? ' is-next' : '') + '" data-tune="' + step + '" data-game="' + esc(g.id) + '" aria-label="' + (next ? 'Next' : 'Previous') + ' station: ' + esc(stationName(x.id) + ', ' + codeOf(x)) + '">' + (next ? text + icon : icon + text) + '</button>';
+        };
+        return '<div class="tuner" role="group" aria-label="Choose a station">' + arrow(-1) +
+            '<div class="tuner-now"><span class="tuner-name"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>' + esc(shortName(st.current.id)) + '</span></span>' +
+            '<small>' + esc(codeOf(st.current)) + ' · ' + (st.index + 1) + ' of ' + st.all.length + '</small></div>' + arrow(1) + '</div>';
     }
 
     const isFr = (id) => !!(window.FFR && window.FFR.isFr && window.FFR.isFr(id));
@@ -320,17 +359,19 @@
         const dimAway = scored && a < h, dimHome = scored && h < a;
         const line = (side, dim) => '<div class="game-line' + (dim ? ' dim' : '') + '"><span>' + esc(side.name) + '</span>' +
             (scored ? '<span class="score">' + esc(side.score) + '</span>' : '') + '</div>';
-        const st = gameStations(g);
+        const st = shownStation(g);
+        const primary = st.current;
         const link = team(g.slugs[0]);
-        const others = st.others.map(x => stationName(x.id));
-        const sub = st.primary ? 'On ' + labelOf(st.primary.id) + (others.length ? ' · also on ' + others[0] + (others.length > 1 ? ' +' + (others.length - 1) : '') : '') : '';
-        return '<div class="game-card score-card' + (g.state === 'in' ? ' is-live' : '') + '">' +
+        // Several stations: the tuner. One station, or a finished game: a plain line.
+        const foot = !primary ? '' : (st.all.length > 1 && g.state !== 'post' ? tuner(g, st) : '<span class="game-sub">' + esc('On ' + labelOf(primary.id)) + '</span>');
+        return '<div class="game-card score-card' + (g.state === 'in' ? ' is-live' : '') + '"' +
+            (primary ? ' data-tuned="' + esc(g.id) + '" data-station="' + esc(primary.id) + '"' : '') + '>' +
             '<div class="game-top">' + badge(g) + '<span class="muted small">' + esc(g.league) + '</span></div>' +
             '<div class="game-body"><a class="game-lines" href="' + esc(link ? link.page : '/teams/') + '">' +
             line(g.away, dimAway) + line(g.home, dimHome) + '</a>' +
-            (st.primary ? '<button type="button" class="play-circle play-station-btn" data-station-id="' + esc(st.primary.id) + '" data-team="' + esc(st.primary.slug) +
-                '" aria-label="Play ' + esc(g.away.name + ' at ' + g.home.name + ' on ' + stationName(st.primary.id)) + '">' + ICON_PLAY + ICON_PAUSE + '</button>' : '') +
-            '</div>' + (sub ? '<span class="game-sub">' + esc(sub) + '</span>' : '') + '</div>';
+            (primary ? '<button type="button" class="play-circle play-station-btn" data-station-id="' + esc(primary.id) + '" data-team="' + esc(primary.slug) +
+                '" aria-label="Play ' + esc(g.away.name + ' at ' + g.home.name + ' on ' + stationName(primary.id)) + '">' + ICON_PLAY + ICON_PAUSE + '</button>' : '') +
+            '</div>' + foot + '</div>';
     }
 
     let scoreLeague = '';
@@ -387,6 +428,35 @@
         scoreLeague = scoreLeague === chip.dataset.scoreLeague ? '' : chip.dataset.scoreLeague;
         drawScores();
     });
+
+    // Tuner arrows: if this game is playing, switch right away; otherwise only select
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tune]');
+        if (!btn) return;
+        const { game, tune } = btn.dataset;
+        const g = lastScoreGames.find(x => x.id === game);
+        if (!g) return;
+        const st = shownStation(g);
+        const x = st.all[st.index + Number(tune)];
+        if (!x) return;
+        const playing = playingIn(st.all);
+        picks[g.id] = x.id;
+        if (playing) window.radioPlayer.play(x.id, x.slug);
+        drawScores();
+        // The card was redrawn: keep keyboard focus on the same arrow, or the other one at the end of the list
+        const arrows = $$('[data-tune]').filter(b => b.dataset.game === game);
+        const again = arrows.find(b => b.dataset.tune === tune) || arrows[0];
+        if (again) again.focus({ preventScroll: true });
+    });
+
+    // Another part of the app changed the station (mini-player, favorites): show it on the card too
+    function syncTuners() {
+        const stale = $$('[data-tuned]').some(el => {
+            const g = lastScoreGames.find(x => x.id === el.dataset.tuned);
+            return g && shownStation(g).current.id !== el.dataset.station;
+        });
+        if (stale) drawScores();
+    }
 
     async function renderTeamGames(token) {
         const wrap = $('[data-team-games]');
@@ -460,6 +530,7 @@
         const p = window.radioPlayer;
         const slug = p && p.teamSlug;
         if (slug !== checkedSlug) { checkedSlug = slug; playerGame = null; update(); }
+        syncTuners();
         applyPlayerScore();
     });
     // Keep refreshing while the page is on screen, or while the radio is playing
