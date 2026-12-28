@@ -843,6 +843,306 @@
     - id: sn590
   note: Raptors radio games are split between TSN 1050 and Sportsnet 590, so check which station has tonight's game.
 
+- slug: atlanta-hawks
+  name: Atlanta Hawks
+  league: NBA
+  abbr: "ATL"
+  city: Atlanta
+  aka: ["Hawks"]
+  checked: 2026-12
+  stations:
+    - id: wkeu1450
+    - name: 92.9 The Game Atlanta (flagship)
+
+- slug: boston-celtics
+  name: Boston Celtics
+  league: NBA
+  abbr: "BOS"
+  city: Boston
+  aka: ["Celtics", "C's"]
+  checked: 2026-12
+  stations:
+    - id: wbz985
+
+- slug: brooklyn-nets
+  name: Brooklyn Nets
+  league: NBA
+  abbr: "BKN"
+  city: Brooklyn
+  aka: ["Nets"]
+  checked: 2026-12
+  stations:
+    - name: WFAN New York (flagship)
+
+- slug: charlotte-hornets
+  name: Charlotte Hornets
+  league: NBA
+  abbr: "CHA"
+  city: Charlotte
+  aka: ["Hornets", "Buzz City"]
+  checked: 2026-12
+  stations:
+    - id: wfnz927
+
+- slug: chicago-bulls
+  name: Chicago Bulls
+  league: NBA
+  abbr: "CHI"
+  city: Chicago
+  aka: ["Bulls"]
+  checked: 2026-12
+  stations:
+    - id: wdz1050
+    - id: wvln740
+    - name: 104.3 The Score Chicago (flagship)
+
+- slug: cleveland-cavaliers
+  name: Cleveland Cavaliers
+  league: NBA
+  abbr: "CLE"
+  city: Cleveland
+  aka: ["Cavaliers", "Cavs"]
+  checked: 2026-12
+  stations:
+    - id: wtam1100
+    - id: wmms1007
+
+- slug: dallas-mavericks
+  name: Dallas Mavericks
+  league: NBA
+  abbr: "DAL"
+  city: Dallas
+  aka: ["Mavericks", "Mavs"]
+  checked: 2026-12
+  stations:
+    - name: 105.3 The Fan Dallas (flagship)
+
+- slug: denver-nuggets
+  name: Denver Nuggets
+  league: NBA
+  abbr: "DEN"
+  city: Denver
+  aka: ["Nuggets", "Nugs"]
+  checked: 2026-12
+  stations:
+    - id: kfka1310
+    - name: Altitude 92.5 Denver (flagship)
+
+- slug: detroit-pistons
+  name: Detroit Pistons
+  league: NBA
+  abbr: "DET"
+  city: Detroit
+  aka: ["Pistons"]
+  checked: 2026-12
+  stations:
+    - name: 97.1 The Ticket Detroit (flagship)
+
+- slug: golden-state-warriors
+  name: Golden State Warriors
+  league: NBA
+  abbr: "GS"
+  city: San Francisco
+  aka: ["Warriors", "Dubs", "GSW"]
+  checked: 2026-12
+  stations:
+    - id: kpay1290
+    - name: 95.7 The Game San Francisco (flagship)
+
+- slug: houston-rockets
+  name: Houston Rockets
+  league: NBA
+  abbr: "HOU"
+  city: Houston
+  aka: ["Rockets"]
+  checked: 2026-12
+  stations:
+    - id: kbme790
+
+- slug: indiana-pacers
+  name: Indiana Pacers
+  league: NBA
+  abbr: "IND"
+  city: Indianapolis
+  aka: ["Pacers"]
+  checked: 2026-12
+  stations:
+    - id: wfni1075
+
+- slug: la-clippers
+  name: LA Clippers
+  league: NBA
+  abbr: "LAC"
+  city: Los Angeles
+  aka: ["Clippers", "Clips", "Los Angeles Clippers"]
+  checked: 2026-12
+  stations:
+    - id: klac570
+
+- slug: los-angeles-lakers
+  name: Los Angeles Lakers
+  league: NBA
+  abbr: "LAL"
+  city: Los Angeles
+  aka: ["Lakers", "LA Lakers"]
+  checked: 2026-12
+  stations:
+    - id: kspn710
+
+- slug: memphis-grizzlies
+  name: Memphis Grizzlies
+  league: NBA
+  abbr: "MEM"
+  city: Memphis
+  aka: ["Grizzlies", "Grizz"]
+  checked: 2026-12
+  stations:
+    - name: 92.9 ESPN Memphis (flagship)
+
+- slug: miami-heat
+  name: Miami Heat
+  league: NBA
+  abbr: "MIA"
+  city: Miami
+  aka: ["Heat"]
+  checked: 2026-12
+  stations:
+    - id: wuub1063
+    - name: WQAM 104.3 Miami (flagship)
+
+- slug: milwaukee-bucks
+  name: Milwaukee Bucks
+  league: NBA
+  abbr: "MIL"
+  city: Milwaukee
+  aka: ["Bucks"]
+  checked: 2026-12
+  stations:
+    - id: wtmj620
+
+- slug: minnesota-timberwolves
+  name: Minnesota Timberwolves
+  league: NBA
+  abbr: "MIN"
+  city: Minneapolis
+  aka: ["Timberwolves", "Wolves", "T-Wolves"]
+  checked: 2026-12
+  stations:
+    - name: WCCO 830 Minneapolis (flagship)
+
+- slug: new-orleans-pelicans
+  name: New Orleans Pelicans
+  league: NBA
+  abbr: "NO"
+  city: New Orleans
+  aka: ["Pelicans", "Pels"]
+  checked: 2026-12
+  stations:
+    - id: wpnn790
+    - name: WWL New Orleans (flagship)
+
+- slug: new-york-knicks
+  name: New York Knicks
+  league: NBA
+  abbr: "NY"
+  city: New York
+  aka: ["Knicks", "NYK"]
+  checked: 2026-12
+  stations:
+    - id: espnny880
+
+- slug: oklahoma-city-thunder
+  name: Oklahoma City Thunder
+  league: NBA
+  abbr: "OKC"
+  city: Oklahoma City
+  aka: ["Thunder", "OKC"]
+  checked: 2026-12
+  stations:
+    - id: wwls981
+
+- slug: orlando-magic
+  name: Orlando Magic
+  league: NBA
+  abbr: "ORL"
+  city: Orlando
+  aka: ["Magic"]
+  checked: 2026-12
+  stations:
+    - id: wygm969
+
+- slug: philadelphia-76ers
+  name: Philadelphia 76ers
+  league: NBA
+  abbr: "PHI"
+  city: Philadelphia
+  aka: ["76ers", "Sixers"]
+  checked: 2026-12
+  stations:
+    - id: wpen975
+
+- slug: phoenix-suns
+  name: Phoenix Suns
+  league: NBA
+  abbr: "PHX"
+  city: Phoenix
+  aka: ["Suns"]
+  checked: 2026-12
+  stations:
+    - id: ktar620
+    - name: Arizona Sports 98.7 Phoenix (flagship)
+
+- slug: portland-trail-blazers
+  name: Portland Trail Blazers
+  league: NBA
+  abbr: "POR"
+  city: Portland
+  aka: ["Trail Blazers", "Blazers", "Rip City"]
+  checked: 2026-12
+  stations:
+    - id: kpoj620
+
+- slug: sacramento-kings
+  name: Sacramento Kings
+  league: NBA
+  abbr: "SAC"
+  city: Sacramento
+  aka: ["Kings"]
+  checked: 2026-12
+  stations:
+    - name: Kings Radio (team app)
+
+- slug: san-antonio-spurs
+  name: San Antonio Spurs
+  league: NBA
+  abbr: "SA"
+  city: San Antonio
+  aka: ["Spurs"]
+  checked: 2026-12
+  stations:
+    - id: woai1200
+
+- slug: utah-jazz
+  name: Utah Jazz
+  league: NBA
+  abbr: "UTAH"
+  city: Salt Lake City
+  aka: ["Jazz"]
+  checked: 2026-12
+  stations:
+    - id: kzns1280
+
+- slug: washington-wizards
+  name: Washington Wizards
+  league: NBA
+  abbr: "WSH"
+  city: Washington
+  aka: ["Wizards"]
+  checked: 2026-12
+  stations:
+    - id: wfed1500
+    - name: 106.7 The Fan Washington (flagship)
+
 - slug: cf-montreal
   name: CF Montréal
   league: MLS

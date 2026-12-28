@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://stream.radiojar.com/38vtv55ez38uv"
 teams:
   - "Colorado Avalanche"
+  - "Denver Nuggets"
 ---
 
 ## About KFKA 1310 Greeley

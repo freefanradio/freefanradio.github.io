@@ -12,6 +12,7 @@ stream_url: "https://playerservices.streamtheworld.com/api/livestream-redirect/W
 teams:
   - "Boston Bruins"
   - "New England Patriots"
+  - "Boston Celtics"
 ---
 
 ## About 98.5 The Sports Hub Boston

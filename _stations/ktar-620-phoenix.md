@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://bonneville.cdnstream1.com/2697_48.aac"
 teams:
   - "Arizona Cardinals"
+  - "Phoenix Suns"
 ---
 
 ## About KTAR 620 Phoenix

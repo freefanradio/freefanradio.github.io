@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://playerservices.streamtheworld.com/api/livestream-redirect/WFEDAMAAC.aac"
 teams:
   - "Washington Capitals"
+  - "Washington Wizards"
 ---
 
 ## About WFED 1500 Washington

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://live.amperwave.net/direct/goodkarma-whsqamaac-ibc3"
 teams:
   - "New York Rangers"
+  - "New York Knicks"
 ---
 
 ## About ESPN New York 880

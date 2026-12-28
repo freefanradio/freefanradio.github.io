@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://bonneville.cdnstream1.com/2706_48.aac"
 teams:
   - "Utah Mammoth"
+  - "Utah Jazz"
 ---
 
 ## About KSL Sports Zone Salt Lake City
