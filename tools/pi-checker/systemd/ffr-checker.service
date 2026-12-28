@@ -1,0 +1,12 @@
+[Unit]
+Description=FreeFanRadio Pi checker (one round)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python @DIR@/checker.py run
+Nice=5
+TimeoutStartSec=15min

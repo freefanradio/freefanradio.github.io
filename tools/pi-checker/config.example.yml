@@ -1,0 +1,37 @@
+# FreeFanRadio Pi checker settings. install.sh copies this to config.yml.
+# Anything left out uses the default shown in checker.py (DEFAULTS).
+
+# What to check during live games
+check_site_stations: true      # stations already on freefanradio.ca
+check_candidates: true         # streams listed on free-sportsradio.com, not on the site yet
+fsr_leagues: [nhl, nfl, ncaaf, ncaab, nba, mlb, mls]
+
+# Speech model. On a Pi 4, base.en takes ~20-40 s per 30 s clip; tiny.en is ~3x faster but less accurate.
+whisper_model: base.en
+whisper_model_fr: base         # used only for French stations (98.5 FM, 104.7 FM...)
+whisper_threads: 4
+
+clip_seconds: 40               # recorded per stream
+skip_seconds: 10               # dropped from the start: many streams play an ad to each new listener
+run_budget_seconds: 540        # a round stops starting new checks after 9 min (the timer fires every 10)
+max_tries: 4                   # a candidate is tried in up to 4 games, then rests for retry_after_days
+retry_after_days: 30
+site_recheck_minutes: 45
+
+# Phone notifications through ntfy.sh (free, no account): install the ntfy app and
+# subscribe to this topic. Anyone who knows the topic name can read it, so keep it random.
+ntfy:
+  server: https://ntfy.sh
+  topic: ""
+  click_url: ""                # e.g. http://raspberrypi.local:8080/ opens the status page
+
+web:
+  port: 8080
+
+# Push reports (CSV/JSON/Markdown) to a branch of your repo. Pushing to a branch other
+# than main does not rebuild the site. Needs a clone with push rights on the Pi.
+git:
+  enabled: false
+  repo_dir: ~/freefanradio
+  branch: pi-checks
+  push_every_minutes: 60

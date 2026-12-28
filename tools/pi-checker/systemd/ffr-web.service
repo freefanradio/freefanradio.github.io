@@ -1,0 +1,13 @@
+[Unit]
+Description=FreeFanRadio Pi checker status page
+After=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python @DIR@/web.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
