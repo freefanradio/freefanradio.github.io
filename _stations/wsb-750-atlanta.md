@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://oom-cmg.streamguys1.com/atl750/atl750-tunein.mp3"
 teams:
   - "Georgia Bulldogs Football"
+  - "Georgia Bulldogs Basketball"
 ---
 
 ## About WSB 750 Atlanta

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://live.amperwave.net/direct/townsquare-krodamaac-ibc3"
 teams:
   - "Texas Longhorns Football"
+  - "Texas Longhorns Basketball"
 ---
 
 ## About KROD 600 El Paso

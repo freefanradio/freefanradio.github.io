@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice42.securenetsystems.net/WLBB"
 teams:
   - "Georgia Bulldogs Football"
+  - "Georgia Bulldogs Basketball"
 ---
 
 ## About WLBB 1330 Carrollton

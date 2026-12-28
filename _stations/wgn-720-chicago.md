@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://live.amperwave.net/direct/wgnam-wgnamaac-ibc2"
 teams:
   - "Chicago Blackhawks"
+  - "Northwestern Wildcats Basketball"
 ---
 
 ## About WGN 720 Chicago

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice6.securenetsystems.net/KIIC"
 teams:
   - "Iowa State Cyclones Football"
+  - "Iowa State Cyclones Basketball"
 ---
 
 ## About KIIC 96.7 Albia

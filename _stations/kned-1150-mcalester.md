@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice5.securenetsystems.net/KNED"
 teams:
   - "Oklahoma Sooners Football"
+  - "Oklahoma Sooners Basketball"
 ---
 
 ## About KNED 1150 McAlester

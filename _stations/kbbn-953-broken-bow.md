@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://crystalout.surfernetwork.com:8001/KBBN_MP3"
 teams:
   - "Nebraska Cornhuskers Football"
+  - "Nebraska Cornhuskers Basketball"
 ---
 
 ## About KBBN 95.3 Broken Bow

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice41.securenetsystems.net/KVWM"
 teams:
   - "Arizona Wildcats Football"
+  - "Arizona Wildcats Basketball"
 ---
 
 ## About KVWM 970 Show Low

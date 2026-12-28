@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice5.securenetsystems.net/KSYL"
 teams:
   - "LSU Tigers Football"
+  - "LSU Tigers Basketball"
 ---
 
 ## About KSYL 970 Alexandria

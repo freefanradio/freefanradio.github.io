@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice64.securenetsystems.net/WKDO"
 teams:
   - "Louisville Cardinals Football"
+  - "Louisville Cardinals Basketball"
 ---
 
 ## About WKDO 98.7 Liberty

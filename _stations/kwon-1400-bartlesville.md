@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://crystalout.surfernetwork.com:8001/KWON-AM_MP3"
 teams:
   - "Oklahoma State Cowboys Football"
+  - "Oklahoma State Cowboys Basketball"
 ---
 
 ## About KWON 1400 Bartlesville

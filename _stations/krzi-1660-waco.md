@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ais-sa1.streamon.fm/7050_24k.aac"
 teams:
   - "Baylor Bears Football"
+  - "Baylor Bears Basketball"
 ---
 
 ## About KRZI 1660 Waco

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice5.securenetsystems.net/KCIM"
 teams:
   - "Iowa State Cyclones Football"
+  - "Iowa State Cyclones Basketball"
 ---
 
 ## About KCIM 1380 Carroll

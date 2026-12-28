@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice1.amtstreaming.com:8443/knfoic"
 teams:
   - "Colorado Avalanche"
+  - "Colorado Buffaloes Basketball"
 ---
 
 ## About KNFO 106.1 Aspen

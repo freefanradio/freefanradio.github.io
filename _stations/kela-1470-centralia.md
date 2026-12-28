@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://us9.maindigitalstream.com/ssl/KELA"
 teams:
   - "Washington Huskies Football"
+  - "Washington Huskies Basketball"
 ---
 
 ## About KELA 1470 Centralia

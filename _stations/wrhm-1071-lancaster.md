@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice7.securenetsystems.net/WRHM"
 teams:
   - "South Carolina Gamecocks Football"
+  - "South Carolina Gamecocks Basketball"
 ---
 
 ## About WRHM 107.1 Lancaster

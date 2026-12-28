@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice24.securenetsystems.net/KSHP"
 teams:
   - "USC Trojans Football"
+  - "USC Trojans Basketball"
 ---
 
 ## About KSHP 1400 Las Vegas

@@ -11,6 +11,8 @@ category: "sports"
 stream_url: "https://ice7.securenetsystems.net/WZKY"
 teams:
   - "Duke Blue Devils Football"
+  - "Duke Blue Devils Basketball"
+  - "NC State Wolfpack Basketball"
 ---
 
 ## About WZKY 1580 Albemarle

@@ -11,6 +11,8 @@ category: "sports"
 stream_url: "https://live.amperwave.net/direct/saga-kpugamaac-ibc1"
 teams:
   - "Washington Huskies Football"
+  - "Washington Huskies Basketball"
+  - "Washington State Cougars Basketball"
 ---
 
 ## About KPUG 1170 Bellingham

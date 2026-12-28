@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://klaa.streamguys1.com/live"
 teams:
   - "Los Angeles Kings"
+  - "California Golden Bears Basketball"
 ---
 
 ## About KLAA 830 Los Angeles

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice5.securenetsystems.net/WWISFM"
 teams:
   - "Wisconsin Badgers Football"
+  - "Wisconsin Badgers Basketball"
 ---
 
 ## About WWIS 99.7 Black River Falls

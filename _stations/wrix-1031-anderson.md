@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice64.securenetsystems.net/WRIX"
 teams:
   - "South Carolina Gamecocks Football"
+  - "South Carolina Gamecocks Basketball"
 ---
 
 ## About WRIX 103.1 Anderson

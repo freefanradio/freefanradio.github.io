@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice2.securenetsystems.net/WBDC"
 teams:
   - "Notre Dame Fighting Irish Football"
+  - "Notre Dame Fighting Irish Basketball"
 ---
 
 ## About WBDC 100.9 Huntingburg

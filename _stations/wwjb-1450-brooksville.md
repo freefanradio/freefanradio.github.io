@@ -12,6 +12,7 @@ stream_url: "https://ice3.securenetsystems.net/WWJB"
 teams:
   - "Tampa Bay Buccaneers"
   - "Florida Gators Football"
+  - "Florida Gators Basketball"
 ---
 
 ## About WWJB 1450 Brooksville

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice6.securenetsystems.net/WDMPFM"
 teams:
   - "Wisconsin Badgers Football"
+  - "Wisconsin Badgers Basketball"
 ---
 
 ## About WDMP 99.3 Dodgeville

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice23.securenetsystems.net/WCMI"
 teams:
   - "Kentucky Wildcats Football"
+  - "Kentucky Wildcats Basketball"
 ---
 
 ## About WCMI 92.7 Catlettsburg

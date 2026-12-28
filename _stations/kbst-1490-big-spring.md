@@ -12,6 +12,8 @@ stream_url: "https://ice23.securenetsystems.net/KBST"
 teams:
   - "Dallas Cowboys"
   - "Texas Longhorns Football"
+  - "Texas Longhorns Basketball"
+  - "Texas Tech Red Raiders Basketball"
 ---
 
 ## About KBST 1490 Big Spring

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice23.securenetsystems.net/WJXL"
 teams:
   - "Miami Hurricanes Football"
+  - "Miami Hurricanes Basketball"
 ---
 
 ## About WJXL 1010 Jacksonville

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://playerservices.streamtheworld.com/api/livestream-redirect/KHYTFMAAC.aac"
 teams:
   - "Arizona Wildcats Football"
+  - "Arizona Wildcats Basketball"
 ---
 
 ## About KHYT 107.5 Tucson

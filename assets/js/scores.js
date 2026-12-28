@@ -126,26 +126,21 @@
     }
     let lastTodayTtl = SLOW_TTL;
 
-    // College football: one request for today's games only, however many schools we carry.
-    // College basketball plays about 40 to 140 games a day (up to 1.8 MB), so load that
-    // scoreboard only on a day one of our schools plays.
-    const checkFirst = (league) => league === 'NCAAB';
+    const isCollege = (league) => !!ESPN_QUERY[league];
     async function schedule(t) {
         return getJSON(ESPN + ESPN_PATH[t.league] + '/teams/' + (t.espn_id || t.abbr.toLowerCase()) + '/schedule', SCHEDULE_TTL);
     }
-    async function playsToday(t) {
-        const j = await schedule(t);
-        // Late games end after midnight: look 6 hours back too
-        return ((j && j.events) || []).some(ev => { const d = new Date(ev.date); return isToday(d) || (d < new Date() && Date.now() - d < 6 * 3600 * 1000); });
-    }
+    // College: one request for today's games only, however many schools we carry.
+    // Basketball has up to 144 games a day, so refresh it every second minute.
     // ESPN's days follow Eastern time. Late games end after midnight, so look 6 hours back too.
     const espnDay = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
     async function scoreboard(league) {
         const url = ESPN + ESPN_PATH[league] + '/scoreboard' + (ESPN_QUERY[league] || '');
-        if (league !== 'NCAAF') return getJSON(url, lastTodayTtl);
+        if (!isCollege(league)) return getJSON(url, lastTodayTtl);
+        const ttl = league === 'NCAAB' ? Math.max(lastTodayTtl, 110 * 1000) : lastTodayTtl;
         const now = Date.now();
         const days = Array.from(new Set([espnDay(now - 6 * 3600 * 1000), espnDay(now)]));
-        const lists = await Promise.all(days.map(d => getJSON(url + '&dates=' + d, lastTodayTtl)));
+        const lists = await Promise.all(days.map(d => getJSON(url + '&dates=' + d, ttl)));
         return { events: lists.flatMap(j => (j && j.events) || []) };
     }
 
@@ -164,7 +159,6 @@
         }
         const path = ESPN_PATH[t.league];
         if (!path) return null;
-        if (checkFirst(t.league) && !(await playsToday(t))) return null;
         const j = await scoreboard(t.league);
         const games = ((j && j.events) || []).map(ev => fromEspn(ev, t)).filter(Boolean);
         return games.find(g => g.state === 'in') || games.find(g => isToday(g.start)) || null;
@@ -288,7 +282,6 @@
             const lists = await Promise.all(days.map(d => getJSON(TSDB + 'eventsday.php?d=' + d + '&l=' + TSDB_CFL, lastTodayTtl)));
             games = lists.flatMap(j => (j && j.events) || []).map(ev => tsdbGame(ev, idx));
         } else if (ESPN_PATH[league]) {
-            if (checkFirst(league) && !(await Promise.all(Object.values(idx.byEspn).map(playsToday))).some(Boolean)) return [];
             const j = await scoreboard(league);
             games = ((j && j.events) || []).map(ev => espnGame(ev, league, idx));
         }
@@ -399,11 +392,12 @@
         // League chips only when there's more than one league today. No "All": tap again to clear.
         $('[data-score-leagues]', wrap).innerHTML = leagues.length > 1 ? leagues.map(l =>
             '<button type="button" class="chip chip-sm" data-score-league="' + esc(l) + '" aria-pressed="' + (l === scoreLeague) + '">' + esc(l) + '</button>').join('') : '';
-        // Your teams first, then live, then upcoming; finished games go to the bottom
+        // Your teams first, then live, then upcoming; finished games go to the bottom.
+        // College games come after the pro games: there can be dozens on a Saturday.
         const yours = (g) => (g.slugs.some(s => mine.includes(s)) ? 0 : 1);
         const shown = games.filter(g => !scoreLeague || g.league === scoreLeague).sort((x, y) =>
             (x.state === 'post') - (y.state === 'post') || yours(x) - yours(y) ||
-            rank[x.state] - rank[y.state] || x.start - y.start);
+            rank[x.state] - rank[y.state] || isCollege(x.league) - isCollege(y.league) || x.start - y.start);
         $('[data-score-cards]', wrap).innerHTML = shown.map(scoreCard).join('');
         $('[data-scores-empty]', wrap).hidden = shown.length > 0;
         if (window.radioPlayer && window.radioPlayer.renderButtons) window.radioPlayer.renderButtons();

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://playerservices.streamtheworld.com/api/livestream-redirect/KSKYAM.mp3"
 teams:
   - "Baylor Bears Football"
+  - "Baylor Bears Basketball"
 ---
 
 ## About KSKY 660 Dallas

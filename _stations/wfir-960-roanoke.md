@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://live.amperwave.net/direct/wheelerbroadcasting-wfiramaac-imc1"
 teams:
   - "Washington Commanders"
+  - "Virginia Cavaliers Basketball"
 ---
 
 ## About WFIR 960 Roanoke

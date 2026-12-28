@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice24.securenetsystems.net/WKDK"
 teams:
   - "Clemson Tigers Football"
+  - "Clemson Tigers Basketball"
 ---
 
 ## About WKDK 1240 Newberry

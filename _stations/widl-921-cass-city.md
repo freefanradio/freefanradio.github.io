@@ -12,6 +12,7 @@ stream_url: "https://ice8.securenetsystems.net/WIDL"
 teams:
   - "Detroit Lions"
   - "Detroit Red Wings"
+  - "Michigan Wolverines Basketball"
 ---
 
 ## About WIDL 92.1 Cass City

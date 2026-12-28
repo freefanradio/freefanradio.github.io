@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://us9.maindigitalstream.com/ssl/WKDZ"
 teams:
   - "Kentucky Wildcats Football"
+  - "Kentucky Wildcats Basketball"
 ---
 
 ## About WKDZ 106.5 Cadiz

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice6.securenetsystems.net/KNID"
 teams:
   - "Oklahoma State Cowboys Football"
+  - "Oklahoma State Cowboys Basketball"
 ---
 
 ## About KNID 107.1 Enid

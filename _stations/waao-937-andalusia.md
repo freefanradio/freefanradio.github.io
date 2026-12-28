@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice10.securenetsystems.net/WAAO"
 teams:
   - "Auburn Tigers Football"
+  - "Auburn Tigers Basketball"
 ---
 
 ## About WAAO 93.7 Andalusia

@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice5.securenetsystems.net/WTDR"
 teams:
   - "Auburn Tigers Football"
+  - "Auburn Tigers Basketball"
 ---
 
 ## About WTDR 92.7 Talladega

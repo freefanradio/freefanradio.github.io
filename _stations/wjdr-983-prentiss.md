@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice41.securenetsystems.net/WJDR"
 teams:
   - "Ole Miss Rebels Football"
+  - "Ole Miss Rebels Basketball"
 ---
 
 ## About WJDR 98.3 Prentiss

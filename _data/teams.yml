@@ -1568,3 +1568,640 @@
   stations:
     - id: waub1590
   note: WAUB 1590 carried the live Syracuse men's basketball call when we tested from Canada.
+
+- slug: alabama-crimson-tide-basketball
+  name: "Alabama Crimson Tide Basketball"
+  league: NCAAB
+  abbr: "ALA"
+  espn_id: 333
+  city: Tuscaloosa
+  aka: ["Alabama", "Bama", "Crimson Tide", "Roll Tide"]
+  checked: 2026-12
+  stations:
+    - id: wafn927
+    - id: weis990
+
+- slug: arizona-wildcats-basketball
+  name: "Arizona Wildcats Basketball"
+  league: NCAAB
+  abbr: "ARIZ"
+  espn_id: 12
+  city: Tucson
+  aka: ["Arizona", "Wildcats"]
+  checked: 2026-12
+  stations:
+    - id: khyt1075
+    - id: kvwm970
+
+- slug: arizona-state-sun-devils-basketball
+  name: "Arizona State Sun Devils Basketball"
+  league: NCAAB
+  abbr: "ASU"
+  espn_id: 9
+  city: Tempe
+  aka: ["Arizona State", "Sun Devils"]
+  checked: 2026-12
+  stations:
+    - id: ktar923
+    - id: ktar620
+
+- slug: arkansas-razorbacks-basketball
+  name: "Arkansas Razorbacks Basketball"
+  league: NCAAB
+  abbr: "ARK"
+  espn_id: 8
+  city: Fayetteville
+  aka: ["Arkansas", "Razorbacks", "Hogs"]
+  checked: 2026-12
+  stations:
+    - id: kwoz1033
+    - id: kqsm921
+
+- slug: auburn-tigers-basketball
+  name: "Auburn Tigers Basketball"
+  league: NCAAB
+  abbr: "AUB"
+  espn_id: 2
+  city: Auburn
+  aka: ["Auburn", "War Eagle"]
+  checked: 2026-12
+  stations:
+    - id: wtdr927
+    - id: waao937
+
+- slug: baylor-bears-basketball
+  name: "Baylor Bears Basketball"
+  league: NCAAB
+  abbr: "BAY"
+  espn_id: 239
+  city: Waco
+  aka: ["Baylor", "Bears"]
+  checked: 2026-12
+  stations:
+    - id: krzi1660
+    - id: ksky660
+
+- slug: california-golden-bears-basketball
+  name: "California Golden Bears Basketball"
+  league: NCAAB
+  abbr: "CAL"
+  espn_id: 25
+  city: Berkeley
+  aka: ["Cal", "California", "Golden Bears"]
+  checked: 2026-12
+  stations:
+    - id: kahi950
+    - id: klaa830
+
+- slug: clemson-tigers-basketball
+  name: "Clemson Tigers Basketball"
+  league: NCAAB
+  abbr: "CLEM"
+  espn_id: 228
+  city: Clemson
+  aka: ["Clemson", "Tigers"]
+  checked: 2026-12
+  stations:
+    - id: wrhi1340
+    - id: wkdk1240
+
+- slug: colorado-buffaloes-basketball
+  name: "Colorado Buffaloes Basketball"
+  league: NCAAB
+  abbr: "COLO"
+  espn_id: 38
+  city: Boulder
+  aka: ["Colorado", "Buffs"]
+  checked: 2026-12
+  stations:
+    - id: kmts991
+    - id: knfo1061
+
+- slug: duke-blue-devils-basketball
+  name: "Duke Blue Devils Basketball"
+  league: NCAAB
+  abbr: "DUKE"
+  espn_id: 150
+  city: Durham
+  aka: ["Duke", "Blue Devils"]
+  checked: 2026-12
+  stations:
+    - id: wdnc620
+    - id: wzky1580
+
+- slug: florida-gators-basketball
+  name: "Florida Gators Basketball"
+  league: NCAAB
+  abbr: "FLA"
+  espn_id: 57
+  city: Gainesville
+  aka: ["Florida", "Gators"]
+  checked: 2026-12
+  stations:
+    - id: wruf850
+    - id: wwjb1450
+
+- slug: florida-state-seminoles-basketball
+  name: "Florida State Seminoles Basketball"
+  league: NCAAB
+  abbr: "FSU"
+  espn_id: 52
+  city: Tallahassee
+  aka: ["Florida State", "Seminoles", "Noles", "FSU"]
+  checked: 2026-12
+  stations:
+    - id: wftl850
+
+- slug: georgia-bulldogs-basketball
+  name: "Georgia Bulldogs Basketball"
+  league: NCAAB
+  abbr: "UGA"
+  espn_id: 61
+  city: Athens
+  aka: ["Georgia", "UGA", "Dawgs"]
+  checked: 2026-12
+  stations:
+    - id: wlbb1330
+    - id: wsb750
+
+- slug: georgia-tech-yellow-jackets-basketball
+  name: "Georgia Tech Yellow Jackets Basketball"
+  league: NCAAB
+  abbr: "GT"
+  espn_id: 59
+  city: Atlanta
+  aka: ["Georgia Tech", "Yellow Jackets"]
+  checked: 2026-12
+  stations:
+    - id: wrcg1420
+    - id: wcnn680
+
+- slug: illinois-fighting-illini-basketball
+  name: "Illinois Fighting Illini Basketball"
+  league: NCAAB
+  abbr: "ILL"
+  espn_id: 356
+  city: Champaign
+  aka: ["Illinois", "Illini"]
+  checked: 2026-12
+  stations:
+    - id: wdws1400
+    - id: wbgz1570
+
+- slug: iowa-hawkeyes-basketball
+  name: "Iowa Hawkeyes Basketball"
+  league: NCAAB
+  abbr: "IOWA"
+  espn_id: 2294
+  city: Iowa City
+  aka: ["Iowa", "Hawkeyes", "Hawks"]
+  checked: 2026-12
+  stations:
+    - id: kuoo1039
+    - id: ksib1013
+
+- slug: iowa-state-cyclones-basketball
+  name: "Iowa State Cyclones Basketball"
+  league: NCAAB
+  abbr: "ISU"
+  espn_id: 66
+  city: Ames
+  aka: ["Iowa State", "Cyclones", "ISU"]
+  checked: 2026-12
+  stations:
+    - id: kcim1380
+    - id: kiic967
+
+- slug: kansas-jayhawks-basketball
+  name: "Kansas Jayhawks Basketball"
+  league: NCAAB
+  abbr: "KU"
+  espn_id: 2305
+  city: Lawrence
+  aka: ["Kansas", "Jayhawks", "KU"]
+  checked: 2026-12
+  stations:
+    - id: klwn1320
+    - id: kbgl1069
+
+- slug: kansas-state-wildcats-basketball
+  name: "Kansas State Wildcats Basketball"
+  league: NCAAB
+  abbr: "KSU"
+  espn_id: 2306
+  city: Manhattan
+  aka: ["Kansas State", "K-State", "Wildcats"]
+  checked: 2026-12
+  stations:
+    - id: kman1350
+    - id: khmy931
+
+- slug: kentucky-wildcats-basketball
+  name: "Kentucky Wildcats Basketball"
+  league: NCAAB
+  abbr: "UK"
+  espn_id: 96
+  city: Lexington
+  aka: ["Kentucky", "UK", "Wildcats"]
+  checked: 2026-12
+  stations:
+    - id: wkdz1065
+    - id: wcmi927
+
+- slug: louisville-cardinals-basketball
+  name: "Louisville Cardinals Basketball"
+  league: NCAAB
+  abbr: "LOU"
+  espn_id: 97
+  city: Louisville
+  aka: ["Louisville", "Cards"]
+  checked: 2026-12
+  stations:
+    - id: wkdo987
+    - id: wpad1560
+
+- slug: lsu-tigers-basketball
+  name: "LSU Tigers Basketball"
+  league: NCAAB
+  abbr: "LSU"
+  espn_id: 99
+  city: Baton Rouge
+  aka: ["LSU", "Tigers", "Geaux Tigers"]
+  checked: 2026-12
+  stations:
+    - id: ksyl970
+    - id: wdgl981
+
+- slug: maryland-terrapins-basketball
+  name: "Maryland Terrapins Basketball"
+  league: NCAAB
+  abbr: "MD"
+  espn_id: 120
+  city: College Park
+  aka: ["Maryland", "Terps", "Terrapins"]
+  checked: 2026-12
+  stations:
+    - id: wfmd930
+
+- slug: miami-hurricanes-basketball
+  name: "Miami Hurricanes Basketball"
+  league: NCAAB
+  abbr: "MIA"
+  espn_id: 2390
+  city: Miami
+  aka: ["Miami", "Canes", "The U"]
+  checked: 2026-12
+  stations:
+    - id: wjxl1010
+
+- slug: michigan-wolverines-basketball
+  name: "Michigan Wolverines Basketball"
+  league: NCAAB
+  abbr: "MICH"
+  espn_id: 130
+  city: Ann Arbor
+  aka: ["Michigan", "Wolverines"]
+  checked: 2026-12
+  stations:
+    - id: wsjm949
+    - id: widl921
+
+- slug: michigan-state-spartans-basketball
+  name: "Michigan State Spartans Basketball"
+  league: NCAAB
+  abbr: "MSU"
+  espn_id: 127
+  city: East Lansing
+  aka: ["Michigan State", "Spartans", "MSU"]
+  checked: 2026-12
+  stations:
+    - id: wkjc1047
+    - id: wjr760
+
+- slug: minnesota-golden-gophers-basketball
+  name: "Minnesota Golden Gophers Basketball"
+  league: NCAAB
+  abbr: "MINN"
+  espn_id: 135
+  city: Minneapolis
+  aka: ["Minnesota", "Gophers"]
+  checked: 2026-12
+  stations:
+    - id: kltf960
+    - id: kdal610
+
+- slug: mississippi-state-bulldogs-basketball
+  name: "Mississippi State Bulldogs Basketball"
+  league: NCAAB
+  abbr: "MSST"
+  espn_id: 344
+  city: Starkville
+  aka: ["Mississippi State", "Bulldogs"]
+  checked: 2026-12
+  stations:
+    - id: wfca1079
+    - id: wmxi1071
+
+- slug: mount-st-marys-mountaineers-basketball
+  name: "Mount St. Mary's Mountaineers Basketball"
+  league: NCAAB
+  abbr: "MSM"
+  espn_id: 116
+  city: Emmitsburg
+  aka: ["Mount St. Mary's", "The Mount"]
+  checked: 2026-12
+  stations:
+    - id: wfmd930
+
+- slug: nebraska-cornhuskers-basketball
+  name: "Nebraska Cornhuskers Basketball"
+  league: NCAAB
+  abbr: "NEB"
+  espn_id: 158
+  city: Lincoln
+  aka: ["Nebraska", "Huskers"]
+  checked: 2026-12
+  stations:
+    - id: kbbn953
+    - id: kcsr610
+
+- slug: north-carolina-tar-heels-basketball
+  name: "North Carolina Tar Heels Basketball"
+  league: NCAAB
+  abbr: "UNC"
+  espn_id: 153
+  city: Chapel Hill
+  aka: ["North Carolina", "UNC", "Tar Heels"]
+  checked: 2026-12
+  stations:
+    - id: whkp1450
+    - id: wizs1450
+
+- slug: nc-state-wolfpack-basketball
+  name: "NC State Wolfpack Basketball"
+  league: NCAAB
+  abbr: "NCSU"
+  espn_id: 152
+  city: Raleigh
+  aka: ["NC State", "Wolfpack"]
+  checked: 2026-12
+  stations:
+    - id: wzky1580
+    - id: wral1015
+
+- slug: northwestern-wildcats-basketball
+  name: "Northwestern Wildcats Basketball"
+  league: NCAAB
+  abbr: "NU"
+  espn_id: 77
+  city: Evanston
+  aka: ["Northwestern", "Wildcats"]
+  checked: 2026-12
+  stations:
+    - id: wgn720
+
+- slug: notre-dame-fighting-irish-basketball
+  name: "Notre Dame Fighting Irish Basketball"
+  league: NCAAB
+  abbr: "ND"
+  espn_id: 87
+  city: South Bend
+  aka: ["Notre Dame", "Fighting Irish", "Irish"]
+  checked: 2026-12
+  stations:
+    - id: wbdc1009
+    - id: wsbt960
+
+- slug: oklahoma-sooners-basketball
+  name: "Oklahoma Sooners Basketball"
+  league: NCAAB
+  abbr: "OU"
+  espn_id: 201
+  city: Norman
+  aka: ["Oklahoma", "Sooners", "OU"]
+  checked: 2026-12
+  stations:
+    - id: kref1400
+    - id: kned1150
+
+- slug: oklahoma-state-cowboys-basketball
+  name: "Oklahoma State Cowboys Basketball"
+  league: NCAAB
+  abbr: "OKST"
+  espn_id: 197
+  city: Stillwater
+  aka: ["Oklahoma State", "Cowboys", "Pokes"]
+  checked: 2026-12
+  stations:
+    - id: knid1071
+    - id: kwon1400
+
+- slug: ole-miss-rebels-basketball
+  name: "Ole Miss Rebels Basketball"
+  league: NCAAB
+  abbr: "MISS"
+  espn_id: 145
+  city: Oxford
+  aka: ["Ole Miss", "Rebels", "Mississippi"]
+  checked: 2026-12
+  stations:
+    - id: wjdr983
+
+- slug: oregon-ducks-basketball
+  name: "Oregon Ducks Basketball"
+  league: NCAAB
+  abbr: "ORE"
+  espn_id: 2483
+  city: Eugene
+  aka: ["Oregon", "Ducks"]
+  checked: 2026-12
+  stations:
+    - id: kbnd1110
+    - id: kqen1240
+
+- slug: oregon-state-beavers-basketball
+  name: "Oregon State Beavers Basketball"
+  league: NCAAB
+  abbr: "ORST"
+  espn_id: 204
+  city: Corvallis
+  aka: ["Oregon State", "Beavers"]
+  checked: 2026-12
+  stations:
+    - id: ktix1240
+    - id: kakt1051
+
+- slug: purdue-boilermakers-basketball
+  name: "Purdue Boilermakers Basketball"
+  league: NCAAB
+  abbr: "PUR"
+  espn_id: 2509
+  city: West Lafayette
+  aka: ["Purdue", "Boilermakers"]
+  checked: 2026-12
+  stations:
+    - id: wygb1003
+
+- slug: rutgers-scarlet-knights-basketball
+  name: "Rutgers Scarlet Knights Basketball"
+  league: NCAAB
+  abbr: "RUTG"
+  espn_id: 164
+  city: Piscataway
+  aka: ["Rutgers", "Scarlet Knights"]
+  checked: 2026-12
+  stations:
+    - id: wctc1450
+
+- slug: south-carolina-gamecocks-basketball
+  name: "South Carolina Gamecocks Basketball"
+  league: NCAAB
+  abbr: "SC"
+  espn_id: 2579
+  city: Columbia
+  aka: ["South Carolina", "Gamecocks"]
+  checked: 2026-12
+  stations:
+    - id: wrhm1071
+    - id: wrix1031
+
+- slug: tcu-horned-frogs-basketball
+  name: "TCU Horned Frogs Basketball"
+  league: NCAAB
+  abbr: "TCU"
+  espn_id: 2628
+  city: Fort Worth
+  aka: ["TCU", "Horned Frogs"]
+  checked: 2026-12
+  stations:
+    - id: ktfw921
+
+- slug: tennessee-volunteers-basketball
+  name: "Tennessee Volunteers Basketball"
+  league: NCAAB
+  abbr: "TENN"
+  espn_id: 2633
+  city: Knoxville
+  aka: ["Tennessee", "Vols", "Volunteers"]
+  checked: 2026-12
+  stations:
+    - id: wdkn1260
+
+- slug: texas-longhorns-basketball
+  name: "Texas Longhorns Basketball"
+  league: NCAAB
+  abbr: "TEX"
+  espn_id: 251
+  city: Austin
+  aka: ["Texas", "Longhorns", "Horns"]
+  checked: 2026-12
+  stations:
+    - id: krod600
+    - id: kbst1490
+
+- slug: texas-a-and-m-aggies-basketball
+  name: "Texas A&M Aggies Basketball"
+  league: NCAAB
+  abbr: "TA&M"
+  espn_id: 245
+  city: College Station
+  aka: ["Texas A&M", "Aggies"]
+  checked: 2026-12
+  stations:
+    - id: wtaw1620
+    - id: kzne1150
+
+- slug: texas-tech-red-raiders-basketball
+  name: "Texas Tech Red Raiders Basketball"
+  league: NCAAB
+  abbr: "TTU"
+  espn_id: 2641
+  city: Lubbock
+  aka: ["Texas Tech", "Red Raiders"]
+  checked: 2026-12
+  stations:
+    - id: kbst1490
+    - id: kwrd1007
+
+- slug: usc-trojans-basketball
+  name: "USC Trojans Basketball"
+  league: NCAAB
+  abbr: "USC"
+  espn_id: 30
+  city: Los Angeles
+  aka: ["USC", "Trojans", "Southern California"]
+  checked: 2026-12
+  stations:
+    - id: kshp1400
+    - id: kspn710
+
+- slug: utah-utes-basketball
+  name: "Utah Utes Basketball"
+  league: NCAAB
+  abbr: "UTAH"
+  espn_id: 254
+  city: Salt Lake City
+  aka: ["Utah", "Utes"]
+  checked: 2026-12
+  stations:
+    - id: kall700
+
+- slug: virginia-cavaliers-basketball
+  name: "Virginia Cavaliers Basketball"
+  league: NCAAB
+  abbr: "UVA"
+  espn_id: 258
+  city: Charlottesville
+  aka: ["Virginia", "Cavaliers", "Hoos", "UVA"]
+  checked: 2026-12
+  stations:
+    - id: wina1070
+    - id: wfir960
+
+- slug: virginia-tech-hokies-basketball
+  name: "Virginia Tech Hokies Basketball"
+  league: NCAAB
+  abbr: "VT"
+  espn_id: 259
+  city: Blacksburg
+  aka: ["Virginia Tech", "Hokies"]
+  checked: 2026-12
+  stations:
+    - id: wbbc935
+    - id: wlni1059
+
+- slug: washington-huskies-basketball
+  name: "Washington Huskies Basketball"
+  league: NCAAB
+  abbr: "WASH"
+  espn_id: 264
+  city: Seattle
+  aka: ["Washington", "Huskies", "UW"]
+  checked: 2026-12
+  stations:
+    - id: kpug1170
+    - id: kela1470
+
+- slug: washington-state-cougars-basketball
+  name: "Washington State Cougars Basketball"
+  league: NCAAB
+  abbr: "WSU"
+  espn_id: 265
+  city: Pullman
+  aka: ["Washington State", "Cougars", "Cougs", "Wazzu"]
+  checked: 2026-12
+  stations:
+    - id: kxly920
+    - id: kpug1170
+
+- slug: wisconsin-badgers-basketball
+  name: "Wisconsin Badgers Basketball"
+  league: NCAAB
+  abbr: "WIS"
+  espn_id: 275
+  city: Madison
+  aka: ["Wisconsin", "Badgers"]
+  checked: 2026-12
+  stations:
+    - id: wdmp993
+    - id: wwis997

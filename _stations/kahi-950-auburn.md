@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://crystalout.surfernetwork.com:8001/KAHI-AM_MP3"
 teams:
   - "San Jose Sharks"
+  - "California Golden Bears Basketball"
 ---
 
 ## About KAHI 950 Auburn

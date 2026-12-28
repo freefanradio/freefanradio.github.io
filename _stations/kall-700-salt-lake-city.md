@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ais-sa1.streamon.fm/7349_48k.aac"
 teams:
   - "Utah Utes Football"
+  - "Utah Utes Basketball"
 ---
 
 ## About KALL 700 Salt Lake City

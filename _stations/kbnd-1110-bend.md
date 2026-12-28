@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice10.securenetsystems.net/KBND"
 teams:
   - "Oregon Ducks Football"
+  - "Oregon Ducks Basketball"
 ---
 
 ## About KBND 1110 Bend

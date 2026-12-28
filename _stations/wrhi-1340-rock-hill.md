@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice7.securenetsystems.net/WRHI"
 teams:
   - "Clemson Tigers Football"
+  - "Clemson Tigers Basketball"
 ---
 
 ## About WRHI 1340 Rock Hill

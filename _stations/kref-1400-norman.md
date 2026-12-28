@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice9.securenetsystems.net/KREF"
 teams:
   - "Oklahoma Sooners Football"
+  - "Oklahoma Sooners Basketball"
 ---
 
 ## About KREF 1400 Norman

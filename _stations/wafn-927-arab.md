@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://stream3.rcast.net/68107"
 teams:
   - "Alabama Crimson Tide Football"
+  - "Alabama Crimson Tide Basketball"
 ---
 
 ## About WAFN 92.7 Arab

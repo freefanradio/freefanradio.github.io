@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ais-sa8.cdnstream1.com/2751_64.aac"
 teams:
   - "Duke Blue Devils Football"
+  - "Duke Blue Devils Basketball"
 ---
 
 ## About WDNC 620 Durham

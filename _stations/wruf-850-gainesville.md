@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ais-sa1.streamon.fm/7644_48k.aac"
 teams:
   - "Florida Gators Football"
+  - "Florida Gators Basketball"
 ---
 
 ## About WRUF 850 Gainesville

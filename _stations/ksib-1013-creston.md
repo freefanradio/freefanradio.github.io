@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice9.securenetsystems.net/KSIB"
 teams:
   - "Iowa Hawkeyes Football"
+  - "Iowa Hawkeyes Basketball"
 ---
 
 ## About KSIB 101.3 Creston

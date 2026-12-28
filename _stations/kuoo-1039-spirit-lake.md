@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://ice23.securenetsystems.net/KUOO"
 teams:
   - "Iowa Hawkeyes Football"
+  - "Iowa Hawkeyes Basketball"
 ---
 
 ## About KUOO 103.9 Spirit Lake

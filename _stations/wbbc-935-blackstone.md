@@ -11,6 +11,7 @@ category: "sports"
 stream_url: "https://crystalout.surfernetwork.com:8001/WBBC_MP3"
 teams:
   - "Virginia Tech Hokies Football"
+  - "Virginia Tech Hokies Basketball"
 ---
 
 ## About WBBC 93.5 Blackstone
