@@ -134,6 +134,15 @@ def get_json(url, timeout=15):
         return None
 
 
+CALL_SIGN = re.compile(r"\b([CKW][A-Z]{2,3})(?:-FM|-AM)?\b")
+
+
+def call_sign(name):
+    """KFAN from 'KFAN 100.3 Minneapolis' or 'KFAN 100.3 FM'; None for 'Virginia Tech Radio'."""
+    m = CALL_SIGN.search(name or "")
+    return m.group(1) if m else None
+
+
 def strip_url(u):
     p = urlsplit(u or "")
     return (p.netloc + p.path).rstrip("/").lower()
@@ -181,9 +190,11 @@ def site_jobs(cfg, log):
     api = get_json(cfg["site_api"])
     if not api:
         log("site API unreachable")
-        return [], set()
+        return [], (set(), set())
     stations = {s["id"]: s for s in api.get("stations", []) if s.get("stream")}
-    site_urls = {strip_url(s["stream"]) for s in stations.values()}
+    # A candidate is the same station as one on the site if its address or its call letters match
+    site_urls = ({strip_url(s["stream"]) for s in stations.values()},
+                 {c for c in (call_sign(s.get("name")) for s in stations.values()) if c})
     if not cfg["check_site_stations"]:
         return [], site_urls
     teams = [t for t in api.get("teams", []) if t.get("stations") and t.get("league") in ESPN_PATH]
@@ -236,7 +247,7 @@ def candidate_jobs(cfg, site_urls, log):
                     if not ref:
                         continue
                     url = urljoin(base + "/", ref)
-                    if strip_url(url) in site_urls:
+                    if strip_url(url) in site_urls[0] or call_sign(s.get("name")) in site_urls[1]:
                         continue
                     jobs.append({"kind": "candidate", "league": l.upper(), "team": s.get("identity") or "",
                                  "station": s.get("name") or "", "desc": s.get("description") or "", "url": url,
@@ -447,10 +458,14 @@ def notify(cfg, title, lines, tags="radio"):
     if n.get("click_url"):
         headers["Click"] = n["click_url"]
     try:
-        requests.post(f"{n['server'].rstrip('/')}/{n['topic']}", data="\n".join(lines).encode("utf-8"),
-                      headers=headers, timeout=10)
-    except requests.RequestException:
-        pass
+        r = requests.post(f"{n['server'].rstrip('/')}/{n['topic']}", data="\n".join(lines).encode("utf-8"),
+                          headers=headers, timeout=10)
+        if not r.ok:
+            print(f"notification refused: HTTP {r.status_code} {r.text[:120]}", flush=True)
+        return r.ok
+    except requests.RequestException as e:
+        print(f"notification failed: {e}", flush=True)
+        return False
 
 
 def write_reports(cfg, db):
@@ -679,8 +694,11 @@ def main():
     elif args.cmd == "notify-test":
         if not cfg["ntfy"].get("topic"):
             sys.exit("set ntfy.topic in config.yml first")
-        notify(cfg, "FreeFanRadio Pi checker", ["Test notification: the Pi can reach your phone."])
-        print("sent to topic", cfg["ntfy"]["topic"])
+        if notify(cfg, "FreeFanRadio Pi checker", ["Test notification: the Pi can reach your phone."]):
+            print("ntfy accepted it for topic", cfg["ntfy"]["topic"],
+                  "(the app only shows messages sent after you subscribed)")
+        else:
+            sys.exit("the notification did not go through (see the error above)")
 
 
 if __name__ == "__main__":
