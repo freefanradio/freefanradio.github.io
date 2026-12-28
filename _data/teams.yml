@@ -148,6 +148,62 @@
     - id: klaa830
   note: KLAA 830 carries some Kings games, not all of them. It played the live Kings call when we tested from Canada. Check lakings.com for the station of each game.
 
+- slug: columbus-blue-jackets
+  name: Columbus Blue Jackets
+  league: NHL
+  abbr: CBJ
+  city: Columbus
+  aka: [Blue Jackets, Jackets, CBJ]
+  checked: 2026-12
+  stations:
+    - id: wbns971
+    - id: cbjradio
+  note: 97.1 The Fan and Blue Jackets Radio both carried the live Blue Jackets call when we tested from Canada.
+
+- slug: st-louis-blues
+  name: St. Louis Blues
+  league: NHL
+  abbr: STL
+  city: St. Louis
+  aka: [Blues, Saint Louis]
+  checked: 2026-12
+  stations:
+    - id: wxos1011
+  note: 101 ESPN carried the live Blues call when we tested from Canada.
+
+- slug: boston-bruins
+  name: Boston Bruins
+  league: NHL
+  abbr: BOS
+  city: Boston
+  aka: [Bruins, B's]
+  checked: 2026-12
+  stations:
+    - id: wbz985
+  note: 98.5 The Sports Hub carried the live Bruins call when we tested from Canada.
+
+- slug: new-jersey-devils
+  name: New Jersey Devils
+  league: NHL
+  abbr: NJ
+  city: Newark
+  aka: [Devils]
+  checked: 2026-12
+  stations:
+    - id: devilsradio
+  note: Devils Radio carried the live Devils call when we tested from Canada.
+
+- slug: dallas-stars
+  name: Dallas Stars
+  league: NHL
+  abbr: DAL
+  city: Dallas
+  aka: [Stars]
+  checked: 2026-12
+  stations:
+    - id: ktck1310
+  note: The Ticket 1310 carried the live Stars call when we tested from Canada.
+
 - slug: toronto-argonauts
   name: Toronto Argonauts
   league: CFL
@@ -298,9 +354,8 @@
   aka: [Cards, Cardinals, Big Red]
   checked: 2026-11
   stations:
-    - id: azsports987
     - id: ktar620
-  note: Arizona Sports 98.7 and KTAR 620 both carried the live Cardinals call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
+  note: KTAR 620 carried the live Cardinals call when we tested from Canada. Arizona Sports 98.7 is now blocked in Canada. NFL play-by-play isn't always allowed on online streams.
 
 - slug: cleveland-browns
   name: Cleveland Browns
@@ -335,6 +390,28 @@
   stations:
     - id: wgow1150
   note: WGOW carried the live Titans call when we tested from Canada, but its stream is sometimes blocked outside the US. If it doesn't play, try again closer to kickoff.
+
+- slug: kansas-city-chiefs
+  name: Kansas City Chiefs
+  league: NFL
+  abbr: KC
+  city: Kansas City
+  aka: [Chiefs, Chiefs Kingdom]
+  checked: 2026-12
+  stations:
+    - id: ksjq927
+  note: Missouri affiliate KSJQ 92.7 carried the live Chiefs call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
+
+- slug: san-francisco-49ers
+  name: San Francisco 49ers
+  league: NFL
+  abbr: SF
+  city: San Francisco
+  aka: [49ers, Niners, Forty Niners]
+  checked: 2026-12
+  stations:
+    - id: kboy957
+  note: Oregon affiliate KBOY 95.7 carried the live 49ers call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
 
 - slug: toronto-blue-jays
   name: Toronto Blue Jays
