@@ -77,10 +77,9 @@
   abbr: VAN
   city: Vancouver
   aka: [Canucks, Nucks]
-  checked: 2026-10
+  checked: 2026-12
   stations:
-    - name: KiSS Radio Vancouver
-  note: Canucks radio moved stations for 2026-27. Confirm on canucks.com if the game isn't on.
+    - id: kiss1049
 
 - slug: buffalo-sabres
   name: Buffalo Sabres
@@ -88,8 +87,10 @@
   abbr: BUF
   city: Buffalo
   aka: [Sabres]
-  checked: 2026-10
+  checked: 2026-12
   stations:
+    - id: wbta1490
+    - id: wqrs983
     - name: WGR 550 Buffalo (flagship)
   note: In Niagara and the Golden Horseshoe you can often pick up WGR on the AM dial. Online, games are on the Sabres app and the Audacy app.
 
@@ -99,8 +100,11 @@
   abbr: DET
   city: Detroit
   aka: [Wings, Red Wings]
-  checked: 2026-10
+  checked: 2026-12
   stations:
+    - id: whtc1450
+    - id: wsgw790
+    - id: widl921
     - name: 97.1 The Ticket Detroit (flagship)
   note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County.
 
@@ -203,6 +207,157 @@
   stations:
     - id: ktck1310
   note: The Ticket 1310 carried the live Stars call when we tested from Canada.
+
+- slug: anaheim-ducks
+  name: Anaheim Ducks
+  league: NHL
+  abbr: "ANA"
+  city: Anaheim
+  aka: [Ducks, Mighty Ducks]
+  checked: 2026-12
+  stations:
+    - id: ducksstream
+
+- slug: carolina-hurricanes
+  name: Carolina Hurricanes
+  league: NHL
+  abbr: "CAR"
+  city: Raleigh
+  aka: [Hurricanes, Canes]
+  checked: 2026-12
+  stations:
+    - id: wcmc999
+
+- slug: colorado-avalanche
+  name: Colorado Avalanche
+  league: NHL
+  abbr: "COL"
+  city: Denver
+  aka: [Avalanche, Avs]
+  checked: 2026-12
+  stations:
+    - id: kfka1310
+    - id: knfo1061
+    - name: Altitude 92.5 Denver (flagship)
+
+- slug: florida-panthers
+  name: Florida Panthers
+  league: NHL
+  abbr: "FLA"
+  city: Sunrise
+  aka: [Panthers, Cats]
+  checked: 2026-12
+  stations:
+    - id: wcth1003
+    - name: WQAM 104.3 Miami (flagship)
+
+- slug: nashville-predators
+  name: Nashville Predators
+  league: NHL
+  abbr: "NSH"
+  city: Nashville
+  aka: [Predators, Preds, Smashville]
+  checked: 2026-12
+  stations:
+    - id: wwic1050
+    - id: wprt1025
+
+- slug: new-york-islanders
+  name: New York Islanders
+  league: NHL
+  abbr: "NYI"
+  city: New York
+  aka: [Islanders, Isles]
+  checked: 2026-12
+  stations:
+    - id: wrcn1039
+    - name: WRHU 88.7 Hofstra University
+
+- slug: new-york-rangers
+  name: New York Rangers
+  league: NHL
+  abbr: "NYR"
+  city: New York
+  aka: [Rangers, Blueshirts]
+  checked: 2026-12
+  stations:
+    - id: espnny880
+
+- slug: philadelphia-flyers
+  name: Philadelphia Flyers
+  league: NHL
+  abbr: "PHI"
+  city: Philadelphia
+  aka: [Flyers, Philly]
+  checked: 2026-12
+  stations:
+    - id: wpen975
+    - id: wmmr933
+
+- slug: pittsburgh-penguins
+  name: Pittsburgh Penguins
+  league: NHL
+  abbr: "PIT"
+  city: Pittsburgh
+  aka: [Penguins, Pens]
+  checked: 2026-12
+  stations:
+    - id: wmbs590
+    - id: wxdx1059
+
+- slug: san-jose-sharks
+  name: San Jose Sharks
+  league: NHL
+  abbr: "SJ"
+  city: San Jose
+  aka: [Sharks]
+  checked: 2026-12
+  stations:
+    - id: sharksaudio
+    - id: kahi950
+
+- slug: tampa-bay-lightning
+  name: Tampa Bay Lightning
+  league: NHL
+  abbr: "TB"
+  city: Tampa
+  aka: [Lightning, Bolts]
+  checked: 2026-12
+  stations:
+    - id: whpt1025
+    - id: wsrq1069
+
+- slug: utah-mammoth
+  name: Utah Mammoth
+  league: NHL
+  abbr: "UTA"
+  city: Salt Lake City
+  aka: [Mammoth, Utah Hockey Club]
+  checked: 2026-12
+  stations:
+    - id: kzns1280
+
+- slug: vegas-golden-knights
+  name: Vegas Golden Knights
+  league: NHL
+  abbr: "VGK"
+  city: Las Vegas
+  aka: [Golden Knights, Knights, VGK]
+  checked: 2026-12
+  stations:
+    - id: kvgs1079
+    - id: kely1230
+
+- slug: washington-capitals
+  name: Washington Capitals
+  league: NHL
+  abbr: "WSH"
+  city: Washington
+  aka: [Capitals, Caps]
+  checked: 2026-12
+  stations:
+    - id: wfed1500
+    - name: 106.7 The Fan Washington (flagship)
 
 - slug: toronto-argonauts
   name: Toronto Argonauts
