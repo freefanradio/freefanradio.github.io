@@ -15,4 +15,4 @@ teams:
 
 ## About WGVA 1240 Geneva
 
-WGVA 1240 is an affiliate of the New York Giants. We haven't confirmed yet that games play on this stream in Canada.
+WGVA 1240 is an affiliate of the New York Giants.

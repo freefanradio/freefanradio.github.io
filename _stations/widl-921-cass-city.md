@@ -15,4 +15,4 @@ teams:
 
 ## About WIDL 92.1 Cass City
 
-WIDL 92.1 is an affiliate of the Detroit Lions. We haven't confirmed yet that games play on this stream in Canada.
+WIDL 92.1 is an affiliate of the Detroit Lions.

@@ -334,7 +334,7 @@
   stations:
     - id: widl921
     - name: 97.1 The Ticket Detroit (flagship)
-  note: WIDL 92.1 is new here and not confirmed yet. If you don't hear the game, it may be blocked in Canada. 97.1 The Ticket's FM signal reaches Windsor and much of Essex County. NFL play-by-play isn't always allowed on online streams.
+  note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County. NFL play-by-play isn't always allowed on online streams.
 
 - slug: seattle-seahawks
   name: Seattle Seahawks
@@ -342,8 +342,10 @@
   abbr: SEA
   city: Seattle
   aka: [Hawks, Seahawks, 12s]
-  checked: 2026-10
+  checked: 2026-12
   stations:
+    - id: kiny800
+    - id: kdux1047
     - name: Seattle Sports 710 (Seattle)
   note: Rogers closed the Seahawks' Canadian affiliates, Sportsnet 960 Calgary and Sportsnet 650 Vancouver, in July 2026. Check seahawks.com for current radio options.
 
@@ -435,7 +437,233 @@
   stations:
     - id: wgva1240
     - id: waub1590
-  note: WGVA 1240 and WAUB 1590 are new for Giants games and not confirmed yet. If one doesn't have the game, try the other. It may be blocked in Canada.
+
+- slug: chicago-bears
+  name: Chicago Bears
+  league: NFL
+  abbr: "CHI"
+  city: Chicago
+  aka: [Bears, Da Bears]
+  checked: 2026-12
+  stations:
+    - id: wivr1017
+    - id: wxrx1049
+
+- slug: cincinnati-bengals
+  name: Cincinnati Bengals
+  league: NFL
+  abbr: "CIN"
+  city: Cincinnati
+  aka: [Bengals, Who Dey]
+  checked: 2026-12
+  stations:
+    - id: wjyp1300
+    - id: wktn953
+
+- slug: denver-broncos
+  name: Denver Broncos
+  league: NFL
+  abbr: "DEN"
+  city: Denver
+  aka: [Broncos, Broncos Country]
+  checked: 2026-12
+  stations:
+    - id: kfbc1240
+    - id: kneb960
+
+- slug: tampa-bay-buccaneers
+  name: Tampa Bay Buccaneers
+  league: NFL
+  abbr: "TB"
+  city: Tampa
+  aka: [Buccaneers, Bucs]
+  checked: 2026-12
+  stations:
+    - id: wwjb1450
+    - id: wmen640
+
+- slug: los-angeles-chargers
+  name: Los Angeles Chargers
+  league: NFL
+  abbr: "LAC"
+  city: Los Angeles
+  aka: [Chargers, Bolts]
+  checked: 2026-12
+  stations:
+    - id: katy1013
+    - id: knwz943
+
+- slug: indianapolis-colts
+  name: Indianapolis Colts
+  league: NFL
+  abbr: "IND"
+  city: Indianapolis
+  aka: [Colts]
+  checked: 2026-12
+  stations:
+    - id: worx967
+    - id: wsbt960
+
+- slug: washington-commanders
+  name: Washington Commanders
+  league: NFL
+  abbr: "WSH"
+  city: Washington
+  aka: [Commanders]
+  checked: 2026-12
+  stations:
+    - id: wfir960
+    - id: wrnr740
+
+- slug: miami-dolphins
+  name: Miami Dolphins
+  league: NFL
+  abbr: "MIA"
+  city: Miami
+  aka: [Dolphins, Fins, Phins]
+  checked: 2026-12
+  stations:
+    - id: wpsl1590
+
+- slug: philadelphia-eagles
+  name: Philadelphia Eagles
+  league: NFL
+  abbr: "PHI"
+  city: Philadelphia
+  aka: [Eagles, Birds, Philly]
+  checked: 2026-12
+  stations:
+    - id: weeu830
+    - id: wbzd933
+
+- slug: atlanta-falcons
+  name: Atlanta Falcons
+  league: NFL
+  abbr: "ATL"
+  city: Atlanta
+  aka: [Falcons, Dirty Birds]
+  checked: 2026-12
+  stations:
+    - id: wdun550
+    - id: whep1310
+
+- slug: jacksonville-jaguars
+  name: Jacksonville Jaguars
+  league: NFL
+  abbr: "JAX"
+  city: Jacksonville
+  aka: [Jaguars, Jags]
+  checked: 2026-12
+  stations:
+    - id: wnzf1550
+
+- slug: new-york-jets
+  name: New York Jets
+  league: NFL
+  abbr: "NYJ"
+  city: New York
+  aka: [Jets, Gang Green]
+  checked: 2026-12
+  stations:
+    - id: wchr1057
+    - name: Q104.3 New York (flagship)
+
+- slug: green-bay-packers
+  name: Green Bay Packers
+  league: NFL
+  abbr: "GB"
+  city: Green Bay
+  aka: [Packers, Pack, Cheeseheads]
+  checked: 2026-12
+  stations:
+    - id: wglq971
+    - id: whbl1330
+
+- slug: carolina-panthers
+  name: Carolina Panthers
+  league: NFL
+  abbr: "CAR"
+  city: Charlotte
+  aka: [Panthers]
+  checked: 2026-12
+  stations:
+    - id: wkrr923
+    - id: wbt1110
+
+- slug: new-england-patriots
+  name: New England Patriots
+  league: NFL
+  abbr: "NE"
+  city: Boston
+  aka: [Patriots, Pats]
+  checked: 2026-12
+  stations:
+    - id: wbz985
+
+- slug: las-vegas-raiders
+  name: Las Vegas Raiders
+  league: NFL
+  abbr: "LV"
+  city: Las Vegas
+  aka: [Raiders, Raider Nation, Oakland Raiders]
+  checked: 2026-12
+  stations:
+    - id: kuki1400
+    - id: komp923
+
+- slug: los-angeles-rams
+  name: Los Angeles Rams
+  league: NFL
+  abbr: "LAR"
+  city: Los Angeles
+  aka: [Rams]
+  checked: 2026-12
+  stations:
+    - id: ktie590
+
+- slug: baltimore-ravens
+  name: Baltimore Ravens
+  league: NFL
+  abbr: "BAL"
+  city: Baltimore
+  aka: [Ravens]
+  checked: 2026-12
+  stations:
+    - id: wbal1090
+    - id: wiyy979
+
+- slug: new-orleans-saints
+  name: New Orleans Saints
+  league: NFL
+  abbr: "NO"
+  city: New Orleans
+  aka: [Saints, Who Dat]
+  checked: 2026-12
+  stations:
+    - id: kmlb540
+    - id: kqki953
+
+- slug: pittsburgh-steelers
+  name: Pittsburgh Steelers
+  league: NFL
+  abbr: "PIT"
+  city: Pittsburgh
+  aka: [Steelers, Steel Curtain]
+  checked: 2026-12
+  stations:
+    - id: wlxg1300
+    - name: 102.5 WDVE Pittsburgh (flagship)
+
+- slug: houston-texans
+  name: Houston Texans
+  league: NFL
+  abbr: "HOU"
+  city: Houston
+  aka: [Texans]
+  checked: 2026-12
+  stations:
+    - id: kcrs550
+    - id: kbuc1021
 
 - slug: toronto-blue-jays
   name: Toronto Blue Jays
