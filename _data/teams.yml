@@ -101,7 +101,6 @@
   checked: 2026-12
   stations:
     - id: whtc1450
-    - id: wsgw790
     - id: widl921
     - name: 97.1 The Ticket Detroit (flagship)
   note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County.
@@ -484,7 +483,6 @@
   checked: 2026-12
   stations:
     - id: whtc1450
-    - id: widl921
     - name: 97.1 The Ticket Detroit (flagship)
   note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County. NFL play-by-play isn't always allowed on online streams.
 
@@ -587,8 +585,7 @@
   aka: [Giants, G-Men, NYG, Big Blue]
   checked: 2026-12
   stations:
-    - id: wgva1240
-    - id: waub1590
+    - name: WFAN New York (flagship)
 
 - slug: chicago-bears
   name: Chicago Bears
@@ -1035,7 +1032,6 @@
   aka: ["Pelicans", "Pels"]
   checked: 2026-12
   stations:
-    - id: wpnn790
     - name: WWL New Orleans (flagship)
 
 - slug: new-york-knicks
