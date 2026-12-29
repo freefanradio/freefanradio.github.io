@@ -89,8 +89,6 @@
   aka: [Sabres]
   checked: 2026-12
   stations:
-    - id: wbta1490
-    - id: wqrs983
     - name: WGR 550 Buffalo (flagship)
   note: In Niagara and the Golden Horseshoe you can often pick up WGR on the AM dial. Online, games are on the Sabres app and the Audacy app.
 
@@ -226,7 +224,7 @@
   aka: [Hurricanes, Canes]
   checked: 2026-12
   stations:
-    - id: wcmc999
+    - name: 99.9 The Fan Raleigh (flagship)
 
 - slug: colorado-avalanche
   name: Colorado Avalanche
@@ -259,7 +257,6 @@
   aka: [Predators, Preds, Smashville]
   checked: 2026-12
   stations:
-    - id: wwic1050
     - id: wprt1025
 
 - slug: new-york-islanders
@@ -325,7 +322,6 @@
   checked: 2026-12
   stations:
     - id: whpt1025
-    - id: wsrq1069
 
 - slug: utah-mammoth
   name: Utah Mammoth
@@ -487,6 +483,7 @@
   aka: [Lions]
   checked: 2026-12
   stations:
+    - id: whtc1450
     - id: widl921
     - name: 97.1 The Ticket Detroit (flagship)
   note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County. NFL play-by-play isn't always allowed on online streams.
@@ -1238,6 +1235,7 @@
   aka: ["Arizona", "Wildcats"]
   checked: 2026-12
   stations:
+    - id: kcub1290
     - id: khyt1075
     - id: kvwm970
 
@@ -1286,6 +1284,7 @@
   aka: ["Duke", "Blue Devils"]
   checked: 2026-12
   stations:
+    - id: wkrx967
     - id: wdnc620
     - id: wzky1580
 
@@ -1451,6 +1450,7 @@
   aka: ["Ole Miss", "Rebels", "Mississippi"]
   checked: 2026-12
   stations:
+    - id: wymx991
     - id: wjdr983
 
 - slug: oregon-ducks-football
@@ -1590,6 +1590,7 @@
   aka: ["Arizona", "Wildcats"]
   checked: 2026-12
   stations:
+    - id: kcub1290
     - id: khyt1075
     - id: kvwm970
 
@@ -1686,6 +1687,7 @@
   aka: ["Duke", "Blue Devils"]
   checked: 2026-12
   stations:
+    - id: wkrx967
     - id: wdnc620
     - id: wzky1580
 
@@ -2005,6 +2007,7 @@
   aka: ["Ole Miss", "Rebels", "Mississippi"]
   checked: 2026-12
   stations:
+    - id: wymx991
     - id: wjdr983
 
 - slug: oregon-ducks-basketball
