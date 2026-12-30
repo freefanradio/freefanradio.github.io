@@ -1,5 +1,18 @@
-{%- comment -%} Pass league="NHL" to list one league's teams (see team-row.html). {%- endcomment -%}
+{%- comment -%}
+Pass league="NHL" to list one league's teams (see team-row.html).
+Optional: heard_first=true puts teams whose game was heard from Canada first (a station marked `heard`, or a note saying so).
+{%- endcomment -%}
 {%- assign teams = site.data.teams | where: "league", include.league -%}
+{%- if include.heard_first -%}
+{%- assign heard_teams = "" | split: "" -%}{%- assign rest_teams = "" | split: "" -%}
+{%- for t in teams -%}
+{%- assign heard = false -%}
+{%- if t.note contains "carried the live" -%}{%- assign heard = true -%}{%- endif -%}
+{%- for s in t.stations -%}{%- if s.heard -%}{%- assign heard = true -%}{%- endif -%}{%- endfor -%}
+{%- if heard -%}{%- assign heard_teams = heard_teams | push: t -%}{%- else -%}{%- assign rest_teams = rest_teams | push: t -%}{%- endif -%}
+{%- endfor -%}
+{%- assign teams = heard_teams | concat: rest_teams -%}
+{%- endif -%}
 <ul class="row-list" data-fav-sort>
 {%- for team_item in teams %}
     {% include team-row.html t=team_item %}

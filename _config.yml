@@ -28,6 +28,8 @@ navigation:
     url: /sports/
   - title: Hockey
     url: /hockey/
+  - title: NFL
+    url: /nfl/
   - title: Football
     url: /football/
   - title: Info

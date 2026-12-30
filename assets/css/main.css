@@ -312,6 +312,9 @@ code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
 }
 .chip-sm { min-height: 36px; padding: 0 14px; font-size: 14px; flex-shrink: 0; }
 .score-cards { display: flex; flex-direction: column; gap: 12px; }
+.week-more { margin-top: 12px; }
+.week-more[hidden] { display: none; }
+@media (min-width: 700px) { .week-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .score-card .play-circle:not(.is-playing) { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px var(--line-strong); }
 .score-card.is-live .play-circle:not(.is-playing) { background: var(--red); color: #fff; box-shadow: none; }
 .home-legal { margin-top: 20px; }

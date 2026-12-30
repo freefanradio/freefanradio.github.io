@@ -12,6 +12,7 @@
  * Hooks: main.js fires `ffr:page` after each page render and `ffr:player`
  * after each player update; this file listens and fills:
  *   [data-scores]         home "Scores": today's games that have a station on the site, one league at a time
+ *   [data-week-games]     league page (/nfl/): this week's games, with the same cards as Home
  *   [data-station-sub]    station rows: "● Game on: X at Y" while the station carries a live game
  *   [data-team-games]     team page next/live/last game
  *   [data-player-score]   score panel in the full-screen player
@@ -272,7 +273,8 @@
         return { id: 'CFL' + ev.idEvent, league: 'CFL', start, state, detail: state === 'post' ? 'Final' : (state === 'in' ? status : ''), away, home, slugs: [away.slug, home.slug].filter(Boolean) };
     }
 
-    async function leagueGames(league) {
+    // week: keep every game of the feed (the NFL's holds the whole week), not only today's
+    async function leagueGames(league, week) {
         const idx = teamIndex(league);
         if (![idx.byAbbr, idx.byEspn, idx.byTsdb].some(m => Object.keys(m).length)) return [];
         let games = [];
@@ -287,7 +289,7 @@
         }
         // Only games we can play, live now or on today's calendar (NFL's scoreboard holds the whole week)
         const seen = new Set();
-        return games.filter(g => g && g.slugs.length && (g.state === 'in' || isToday(g.start)) && !seen.has(g.id) && seen.add(g.id));
+        return games.filter(g => g && g.slugs.length && (week || g.state === 'in' || isToday(g.start)) && !seen.has(g.id) && seen.add(g.id));
     }
 
     async function todayAllGames() {
@@ -408,7 +410,34 @@
     let leagueOrder = [];  // stays the same while Home is open, so buttons don't jump around
     let lastScoreGames = [];
 
+    // League page: live games first, then by kickoff, finished games last. The first few, then "Show all".
+    const WEEK_SHORT = 6;
+    let weekWrap = null; // the page "Show all" was tapped on
+    function drawWeek(wrap) {
+        const rank = { in: 1, pre: 2, post: 3 };
+        const games = lastScoreGames.filter(g => g.league === wrap.dataset.weekGames)
+            .sort((x, y) => rank[x.state] - rank[y.state] || x.start - y.start);
+        const all = weekWrap === wrap || games.length <= WEEK_SHORT + 1;
+        drawCards($('[data-week-cards]', wrap), all ? games : games.slice(0, WEEK_SHORT));
+        const more = $('[data-week-more]', wrap);
+        more.hidden = all;
+        more.textContent = 'Show all ' + games.length + ' games';
+        wrap.hidden = !games.length;
+        if (window.radioPlayer && window.radioPlayer.renderButtons) window.radioPlayer.renderButtons();
+    }
+
+    // Redrawing the cards must not lose keyboard focus on a Play button
+    function drawCards(box, games) {
+        const active = document.activeElement;
+        const focused = active && active.classList.contains('play-circle') ? active.closest('[data-tuned]') : null;
+        box.innerHTML = games.map(scoreCard).join('');
+        const again = focused && $$('[data-tuned]', box).find(el => el.dataset.tuned === focused.dataset.tuned);
+        if (again) $('.play-circle', again).focus({ preventScroll: true });
+    }
+
     function drawScores() {
+        const week = $('[data-week-games]');
+        if (week) drawWeek(week);
         const wrap = $('[data-scores]');
         if (!wrap) return;
         const games = lastScoreGames;
@@ -435,12 +464,7 @@
         const shown = games.filter(g => g.league === shownLeague).sort((x, y) =>
             (x.state === 'post') - (y.state === 'post') || yours(x) - yours(y) ||
             rank[x.state] - rank[y.state] || x.start - y.start);
-        // Redrawing the cards must not lose keyboard focus on a Play button
-        const active = document.activeElement;
-        const focused = active && active.classList.contains('play-circle') ? active.closest('[data-tuned]') : null;
-        $('[data-score-cards]', wrap).innerHTML = shown.map(scoreCard).join('');
-        const again = focused && $$('[data-tuned]', wrap).find(el => el.dataset.tuned === focused.dataset.tuned);
-        if (again) $('.play-circle', again).focus({ preventScroll: true });
+        drawCards($('[data-score-cards]', wrap), shown);
         $('[data-scores-empty]', wrap).hidden = shown.length > 0;
         if (window.radioPlayer && window.radioPlayer.renderButtons) window.radioPlayer.renderButtons();
     }
@@ -460,8 +484,9 @@
     }
 
     async function renderScores(token) {
-        if (!$('[data-scores]') && !$('[data-station-sub]')) return [];
-        const games = await todayAllGames();
+        const week = $('[data-week-games]');
+        if (!week && !$('[data-scores]') && !$('[data-station-sub]')) return [];
+        const games = week ? await leagueGames(week.dataset.weekGames, true).catch(() => []) : await todayAllGames();
         if (token !== renderToken) return [];
         lastScoreGames = games;
         drawScores();
@@ -478,6 +503,15 @@
         drawScores();
         const list = $('[data-scores-scroll]');
         if (list) list.scrollTop = 0;
+    });
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-week-more]');
+        if (!btn) return;
+        weekWrap = btn.closest('[data-week-games]');
+        drawScores();
+        const next = $$('.play-circle', weekWrap)[WEEK_SHORT];
+        if (next) next.focus({ preventScroll: true });
     });
 
     // Station name in a card's corner: open the tuner without playing (one card at a time)
