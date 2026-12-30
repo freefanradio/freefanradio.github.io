@@ -1,13 +1,13 @@
 ---
 layout: page
-title: "Hockey Radio"
+title: "NHL Hockey Radio: Listen Live in Canada"
 description: "Listen to NHL games live on the radio from anywhere in Canada, and to Team Canada at the World Juniors. Free, no sign-up."
 permalink: /hockey/
 ---
 
 {% include world-juniors.html %}
 
-## NHL Team Radio
+## NHL radio stations by team
 
 Can't find your team? [Search all teams](/teams/).
 
