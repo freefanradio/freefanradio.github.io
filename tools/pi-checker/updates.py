@@ -249,10 +249,10 @@ def already(db, type_, slug, sid):
 
 
 def confirmed(rows, min_gap=480):
-    """Two checks at least 8 minutes apart that heard the play-by-play and named the team, the opponent named at
-    least once, and nothing blocked since. `rows` = this station's checks for this team, oldest first."""
-    good = [r for r in rows if r["verdict"] == "GAME" and r["own"]]
-    if len(good) < 2 or not any(r["opp"] for r in good):
+    """Two checks at least 8 minutes apart that heard the play-by-play of this game, the team and its opponent both
+    named over the two, and nothing blocked since. `rows` = this station's checks for this team, oldest first."""
+    good = [r for r in rows if r["verdict"] == "GAME" and (r["own"] or r["opp"])]
+    if len(good) < 2 or not any(r["own"] for r in good) or not any(r["opp"] for r in good):
         return False
     t = [datetime.fromisoformat(r["ts"]).timestamp() for r in good]
     return t[-1] - t[0] >= min_gap and rows[-1]["verdict"] != "BLOCKED"

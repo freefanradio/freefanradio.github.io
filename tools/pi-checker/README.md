@@ -24,7 +24,7 @@ After each round, the Pi decides what to change on freefanradio.ca (`updates.py`
 
 | What the Pi hears | What it does |
 |---|---|
-| A new station carries the game in 2 checks, at least 8 minutes apart, with its team named both times and the opponent at least once | Adds it to the team |
+| A new station carries the game in 2 checks, at least 8 minutes apart, with its team and the opponent both named over the two | Adds it to the team |
 | A station refuses the stream twice in a row during the same game | Stops offering it for that team, and keeps testing it |
 | A blocked station carries the game in 2 checks | Offers it again |
 | No answer on 3 different days, with nothing heard in between | Hides the station, and shows it again as soon as it answers |
