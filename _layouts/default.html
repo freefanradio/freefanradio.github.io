@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.data.app_version.code }}">
 
     {% if site.google_adsense_id %}
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.google_adsense_id }}" crossorigin="anonymous"></script>
@@ -176,8 +176,8 @@
     </nav>
 
     {% include stations-data.html %}
-    <script src="{{ '/assets/js/main.js' | relative_url }}"></script>
-    <script src="{{ '/assets/js/scores.js' | relative_url }}"></script>
-    <script src="{{ '/assets/js/radio-games.js' | relative_url }}"></script>
+    <script src="{{ '/assets/js/main.js' | relative_url }}?v={{ site.data.app_version.code }}"></script>
+    <script src="{{ '/assets/js/scores.js' | relative_url }}?v={{ site.data.app_version.code }}"></script>
+    <script src="{{ '/assets/js/radio-games.js' | relative_url }}?v={{ site.data.app_version.code }}"></script>
 </body>
 </html>

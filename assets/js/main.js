@@ -858,34 +858,62 @@
             this.busy = true;
             document.body.classList.add('spa-loading');
             try {
-                const res = await fetch(url, { credentials: 'same-origin' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-                const next = doc.querySelector('#main');
-                const main = $('#main');
-                if (!next || !main) throw new Error('No main content');
+                const html = await this.load(url);
+                if (updater.isNewApp(html) && updater.idle()) {
+                    // New version and nothing playing: open the page normally, which loads the new code
+                    if (push) location.assign(url);
+                    else location.reload();
+                    return;
+                }
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                if (!doc.querySelector('#main') || !$('#main')) throw new Error('No main content');
                 if (push) history.pushState({}, '', url);
                 document.title = doc.title;
-                main.innerHTML = next.innerHTML;
-                // Inline scripts in swapped content don't run on their own
-                $$('script', main).forEach(old => {
-                    if (old.type && old.type !== 'text/javascript') return;
-                    const s = document.createElement('script');
-                    s.textContent = old.textContent;
-                    old.replaceWith(s);
-                });
+                const main = this.show(doc);
                 this.updateNav();
                 window.scrollTo(0, 0);
                 main.setAttribute('tabindex', '-1');
                 main.focus({ preventScroll: true });
                 initPage();
                 if (typeof gtag === 'function') gtag('event', 'page_view', { page_location: location.href, page_title: document.title });
+                updater.check(false);
             } catch (err) {
                 location.href = url;
             } finally {
                 this.busy = false;
                 document.body.classList.remove('spa-loading');
             }
+        },
+
+        async load(url) {
+            // Just after an update, don't accept the copy the browser kept (GitHub Pages allows 10 minutes)
+            const res = await fetch(url, { credentials: 'same-origin', cache: updater.pagesMayBeOld() ? 'no-cache' : 'default' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        },
+
+        show(doc) {
+            const main = $('#main');
+            main.innerHTML = doc.querySelector('#main').innerHTML;
+            // Inline scripts in swapped content don't run on their own
+            $$('script', main).forEach(old => {
+                if (old.type && old.type !== 'text/javascript') return;
+                const s = document.createElement('script');
+                s.textContent = old.textContent;
+                old.replaceWith(s);
+            });
+            return main;
+        },
+
+        // Same page again with the new stations, without moving the listener
+        async refresh() {
+            const url = location.href;
+            const html = await this.load(url);
+            if (this.busy || location.href !== url || updater.inUse()) return;
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            if (!doc.querySelector('#main')) return;
+            this.show(doc);
+            initPage();
         },
 
         updateNav() {
@@ -896,6 +924,104 @@
                     path.startsWith(nav) || (nav === '/sports/' && path.startsWith('/stations/'));
                 a.classList.toggle('active', on);
             });
+        }
+    };
+
+    // ---------- App updates ----------
+    // The installed app can stay open for days. /api/version.json says what is published (see _plugins/app_version.rb):
+    //   data changed: swap the station and team lists here. The sound is never touched.
+    //   code changed: reload, only when nothing is playing, on reopening the app or on a page change.
+    const updater = {
+        EVERY: 15 * 60 * 1000,
+        MIN_GAP: 60 * 1000,
+        MAX_WAIT: 5000, // reopened longer ago than this: too late to reload under the listener's finger
+        latest: null,   // { code, data } last seen on the site
+        checkedAt: 0,
+        busy: false,
+        swappedAt: 0,
+        shownAt: Date.now(),
+
+        init() {
+            if (!window.FFR_VERSION) return;
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) return;
+                this.shownAt = Date.now();
+                this.check(true);
+            });
+            setInterval(() => { if (!document.hidden) this.check(false); }, this.EVERY);
+            this.check(true);
+        },
+
+        codeIsOld() { return !!this.latest && this.latest.code !== window.FFR_VERSION.code; },
+        pagesMayBeOld() { return this.codeIsOld() || Date.now() - this.swappedAt < 10 * 60 * 1000; },
+        // Does this page come with the new code? If not, reloading would change nothing
+        isNewApp(html) { return this.codeIsOld() && html.includes('"code":"' + this.latest.code + '"'); },
+
+        idle() {
+            return !player.wanted && player.status !== 'live' && player.status !== 'loading' &&
+                !fullPlayer.isOpen() && !(resumeScreen.el && !resumeScreen.el.hidden);
+        },
+        // Something on the page would be lost: a search, a filter, an open list
+        inUse() {
+            const a = document.activeElement;
+            return !!(a && a.matches('input, textarea, select')) || !!search.league || !!stationSearch.lang ||
+                $$('#main input').some(i => i.value) || !!$('#main details[open]');
+        },
+
+        async json(url) {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        },
+
+        async check(reopened) {
+            if (!window.FFR_VERSION || this.busy) return;
+            this.busy = true;
+            try {
+                if (Date.now() - this.checkedAt >= this.MIN_GAP) {
+                    this.checkedAt = Date.now();
+                    const v = await this.json('/api/version.json');
+                    if (v && v.code && v.data) this.latest = v;
+                }
+                if (!this.latest) return;
+                if (reopened && this.codeIsOld() && await this.reload()) return;
+                if (this.latest.data !== window.FFR_VERSION.data) await this.swapData(reopened);
+            } catch (e) { /* offline or publishing: next time */
+            } finally { this.busy = false; }
+        },
+
+        async reload() {
+            const KEY = 'ffr_reloaded_for'; // once per version, so it can never loop
+            const code = this.latest.code;
+            const ready = () => this.idle() && !this.inUse() && !router.busy && !document.hidden && Date.now() - this.shownAt < this.MAX_WAIT;
+            try {
+                if (!ready() || sessionStorage.getItem(KEY) === code) return false;
+                const res = await fetch(location.href, { credentials: 'same-origin', cache: 'reload' });
+                if (!res.ok || !this.isNewApp(await res.text()) || !ready()) return false;
+                sessionStorage.setItem(KEY, code);
+            } catch (e) { return false; }
+            location.reload();
+            return true;
+        },
+
+        async swapData(reopened) {
+            const d = await this.json('/api/app-data.json');
+            if (!d || d.data !== this.latest.data || !d.stations || !d.teams) return; // not all published yet
+            const id = player.stationId;
+            if (id && !d.stations[id]) {
+                if (player.wanted) d.stations[id] = station(id); // removed while playing: keep it for this listen
+                else { fullPlayer.close(); resumeScreen.hide(); player.stationId = player.teamSlug = null; }
+            }
+            window.FFR_STATIONS = d.stations;
+            window.FFR_TEAMS = d.teams;
+            window.FFR_VERSION.data = d.data;
+            this.swappedAt = Date.now();
+            renderHome();
+            renderStars();
+            player.render();
+            document.dispatchEvent(new CustomEvent('ffr:page'));
+            // Team and station pages have their buttons in the page itself. Home is drawn from the lists above
+            if (reopened && !$('[data-home]') && !this.inUse()) await router.refresh();
         }
     };
 
@@ -994,6 +1120,8 @@
             const qs = params.toString();
             history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
         }
+
+        updater.init();
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

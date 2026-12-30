@@ -1,0 +1,10 @@
+---
+layout: null
+sitemap: false
+permalink: /api/app-data.json
+---
+{
+"data": {{ site.data.app_version.data | jsonify }},
+"stations": {% include app-stations.html %},
+"teams": {% include app-teams.html %}
+}

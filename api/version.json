@@ -1,0 +1,6 @@
+---
+layout: null
+sitemap: false
+permalink: /api/version.json
+---
+{{ site.data.app_version | jsonify }}
