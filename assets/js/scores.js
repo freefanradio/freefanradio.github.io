@@ -315,6 +315,9 @@
     }
 
     // ---------- Station tuner: one line on a game card, arrows go to the previous / next station ----------
+    // Hidden at first: the card's top right corner names the station. It opens when the game plays,
+    // or when the corner is tapped (several stations). A finished game shows nothing until it's played.
+    let openGame = null; // game whose tuner was opened from the corner
     const picks = {}; // game id -> station id chosen with the arrows
     const playingIn = (all) => {
         const p = window.radioPlayer;
@@ -326,6 +329,18 @@
         const { primary, all } = gameStations(g);
         const current = playingIn(all) || all.find(x => x.id === picks[g.id]) || primary;
         return { all, current, index: all.indexOf(current) };
+    }
+
+    // A failed stream stays "loading" while it retries, so another station is still one tap away
+    const tunerOpen = (g, all) => openGame === g.id || !!playingIn(all);
+
+    // "KLAA 830 · LA +2": the station that will play, and how many others carry the game
+    function corner(g, st) {
+        const others = st.all.length - 1;
+        const text = '<span class="corner-name">' + esc(shortName(st.current.id)) + '</span><span class="corner-more">· ' + esc(codeOf(st.current)) + (others ? ' <b>+' + others + '</b>' : '') + '</span>';
+        return others ? '<button type="button" class="game-corner" data-tuner-open="' + esc(g.id) + '" aria-expanded="false" aria-label="' +
+            esc('Station: ' + stationName(st.current.id) + ', ' + codeOf(st.current) + '. Choose from ' + st.all.length + ' stations') + '">' + text + '</button>'
+            : '<span class="game-corner">' + text + '</span>';
     }
 
     const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -360,7 +375,6 @@
     }
 
     const isFr = (id) => !!(window.FFR && window.FFR.isFr && window.FFR.isFr(id));
-    const labelOf = (id) => stationName(id) + (isFr(id) ? ' (FR)' : '');
 
     function scoreCard(g) {
         const scored = g.state !== 'pre' && g.away.score != null && g.away.score !== '' && g.home.score != null && g.home.score !== '';
@@ -372,11 +386,11 @@
         const st = shownStation(g);
         const primary = st.current;
         const link = team(g.slugs[0]);
-        // The station line: the tuner, or plain text once the game is finished
-        const foot = !primary ? '' : (g.state !== 'post' ? tuner(g, st) : '<span class="game-sub">' + esc('On ' + labelOf(primary.id)) + '</span>');
+        const open = !!primary && tunerOpen(g, st.all);
+        const foot = open ? tuner(g, st) : '';
         return '<div class="game-card score-card' + (g.state === 'in' ? ' is-live' : '') + '"' +
-            (primary ? ' data-tuned="' + esc(g.id) + '" data-station="' + esc(primary.id) + '"' : '') + '>' +
-            '<div class="game-top">' + badge(g) + '</div>' +
+            (primary ? ' data-tuned="' + esc(g.id) + '" data-station="' + esc(primary.id) + '" data-open="' + open + '"' : '') + '>' +
+            '<div class="game-top">' + badge(g) + (primary && !open && g.state !== 'post' ? corner(g, st) : '') + '</div>' +
             '<div class="game-body"><a class="game-lines" href="' + esc(link ? link.page : '/teams/') + '">' +
             line(g.away, dimAway) + line(g.home, dimHome) + '</a>' +
             (primary ? '<button type="button" class="play-circle play-station-btn" data-station-id="' + esc(primary.id) + '" data-team="' + esc(primary.slug) +
@@ -421,7 +435,12 @@
         const shown = games.filter(g => g.league === shownLeague).sort((x, y) =>
             (x.state === 'post') - (y.state === 'post') || yours(x) - yours(y) ||
             rank[x.state] - rank[y.state] || x.start - y.start);
+        // Redrawing the cards must not lose keyboard focus on a Play button
+        const active = document.activeElement;
+        const focused = active && active.classList.contains('play-circle') ? active.closest('[data-tuned]') : null;
         $('[data-score-cards]', wrap).innerHTML = shown.map(scoreCard).join('');
+        const again = focused && $$('[data-tuned]', wrap).find(el => el.dataset.tuned === focused.dataset.tuned);
+        if (again) $('.play-circle', again).focus({ preventScroll: true });
         $('[data-scores-empty]', wrap).hidden = shown.length > 0;
         if (window.radioPlayer && window.radioPlayer.renderButtons) window.radioPlayer.renderButtons();
     }
@@ -461,6 +480,16 @@
         if (list) list.scrollTop = 0;
     });
 
+    // Station name in a card's corner: open the tuner without playing (one card at a time)
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tuner-open]');
+        if (!btn) return;
+        openGame = btn.dataset.tunerOpen;
+        drawScores();
+        const arrow = $$('[data-tune]').find(b => b.dataset.game === openGame);
+        if (arrow) arrow.focus({ preventScroll: true });
+    });
+
     // Tuner arrows: if this game is playing, switch right away; otherwise only select
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-tune]');
@@ -481,11 +510,16 @@
         if (again) again.focus({ preventScroll: true });
     });
 
-    // Another part of the app changed the station (mini-player, favorites): show it on the card too
+    // The player started, stopped or changed station (here, mini-player, favorites): show it on the cards too
     function syncTuners() {
+        // Once a game opened from its corner is playing, its tuner closes with the player
+        const opened = openGame && lastScoreGames.find(x => x.id === openGame);
+        if (opened && playingIn(gameStations(opened).all)) openGame = null;
         const stale = $$('[data-tuned]').some(el => {
             const g = lastScoreGames.find(x => x.id === el.dataset.tuned);
-            return g && shownStation(g).current.id !== el.dataset.station;
+            if (!g) return false;
+            const st = shownStation(g);
+            return st.current.id !== el.dataset.station || String(tunerOpen(g, st.all)) !== el.dataset.open;
         });
         if (stale) drawScores();
     }

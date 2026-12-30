@@ -316,6 +316,16 @@ code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
 .score-card.is-live .play-circle:not(.is-playing) { background: var(--red); color: #fff; box-shadow: none; }
 .home-legal { margin-top: 20px; }
 
+/* Card corner: the station that will play; tap for the others */
+.game-corner { display: flex; gap: 4px; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--text-2); white-space: nowrap; }
+span.game-corner { color: var(--text-3); }
+button.game-corner { align-items: center; min-height: 44px; margin: -9px -10px -9px 0; padding: 0 10px; border-radius: 22px; }
+button.game-corner:hover { color: var(--text); }
+.game-top .game-badge { flex-shrink: 0; }
+.corner-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.corner-more { flex-shrink: 0; }
+.corner-more b { margin-left: 2px; padding: 2px 7px; border-radius: 10px; background: var(--surface-3); color: var(--text); font-size: 12px; font-weight: 600; }
+
 /* Station tuner: previous / selected / next station on one line */
 .tuner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); align-items: center; min-height: 56px; border-radius: 28px; background: var(--surface-3); }
 .tuner small { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
