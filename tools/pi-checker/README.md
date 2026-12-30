@@ -129,7 +129,8 @@ On a busy NFL Sunday, `whisper_model: tiny.en` roughly triples throughput, but i
 The checker counts sport-specific terms in the transcript. Strong terms count 2: for hockey, *puck*, *power play*, *blue line*, *faceoff*; for football, *first down*, *line of scrimmage*, *touchdown*. Weaker terms count 1: *shot*, *save*, *yards*.
 
 - A score of 4 or more, with either team's name or city in the transcript, gives **GAME**.
-- A score of 4 or more without a team gives **MAYBE**.
+- So does a score of 3 or more with two players of the two teams named (or 2 with three players). Announcers often name the players and not the team. The rosters come from ESPN once a week; close spellings count, everyday words and very common surnames don't, or count for half.
+- A score of 4 or more with neither gives **MAYBE**.
 
 "Iowa State" doesn't count as Iowa, nor "South Carolina" as Carolina. The team check guards against problems seen in December:
 

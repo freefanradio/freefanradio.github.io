@@ -26,6 +26,7 @@ Usage:
 """
 import argparse
 import csv
+import difflib
 import fcntl
 import getpass
 import json
@@ -232,6 +233,12 @@ def espn_live_games(league):
     return games
 
 
+def side_of(t, g):
+    """The side of an ESPN game that is this team of the site, or None."""
+    return next((s for s in g["sides"] if (t.get("espn_id") and s["id"] == str(t["espn_id"]))
+                 or (not t.get("espn_id") and t.get("abbr") and s["abbr"] == t["abbr"])), None)
+
+
 def site_jobs(cfg, log):
     api = get_json(cfg["site_api"])
     if not api:
@@ -241,14 +248,15 @@ def site_jobs(cfg, log):
         return [], api
     stations = {s["id"]: s for s in api.get("stations", []) if s.get("stream")}
     teams = [t for t in api.get("teams", []) if t.get("league") in ESPN_PATH and (t.get("stations") or t.get("blocked"))]
-    jobs = []
+    jobs, live = [], {}
+    api["_live"] = live
     for league in sorted({t["league"] for t in teams}):
-        for g in espn_live_games(league):
+        live[league] = espn_live_games(league)
+        for g in live[league]:
             for t in teams:
                 if t["league"] != league:
                     continue
-                side = next((s for s in g["sides"] if (t.get("espn_id") and s["id"] == str(t["espn_id"]))
-                             or (not t.get("espn_id") and t.get("abbr") and s["abbr"] == t["abbr"])), None)
+                side = side_of(t, g)
                 if not side:
                     continue
                 if g["break"]:
@@ -266,7 +274,7 @@ def site_jobs(cfg, log):
                                  "protected": bool(updates.CANADA.search(s.get("location") or "")),
                                  "heard": sid in t["heard"] if "heard" in t else None,
                                  "game": f"{g['label']} {g['status']}", "game_label": g["label"],
-                                 "own": own, "opp": opp, "lang": "fr" if sid in (t.get("fr") or []) else "en"})
+                                 "own": own, "opp": opp, "ids": (side["id"], other["id"]), "lang": "fr" if sid in (t.get("fr") or []) else "en"})
     return jobs, api
 
 
@@ -314,11 +322,13 @@ def candidate_jobs(cfg, api, log):
                             continue
                     other = next((x for x in sides if updates.norm(x) != updates.norm(who)), "")
                     own, opp = two_sides(team_words(who, *((team or {}).get("aka") or [])), team_words(other))
+                    ids = next(((a["id"], b["id"]) for g in api.get("_live", {}).get(l.upper(), []) if team and side_of(team, g)
+                                for a in [side_of(team, g)] for b in g["sides"] if b is not a), (None, None))
                     jobs.append({"kind": "candidate", "league": l.upper(), "team": team["name"] if team else who,
                                  "station": s.get("name") or "", "desc": s.get("description") or "", "url": url,
                                  "slug": team["slug"] if team else "", "station_id": same["id"] if same else "",
                                  "site_station": same, "role": "candidate", "protected": False,
-                                 "game": f"{label} {status}".strip(), "game_label": label, "own": own, "opp": opp,
+                                 "game": f"{label} {status}".strip(), "game_label": label, "own": own, "opp": opp, "ids": ids,
                                  "lang": "en"})
     return jobs
 
@@ -480,18 +490,29 @@ BLOCK = re.compile(
 # (strong terms count 2, weak terms 1) per sport
 SPORT_TERMS = {
     "hockey": (r"puck|face ?off|power ?play|penalty kill|blue ?line|slap ?shot|wrist ?shot|wrister|icing|offsides?"
-               r"|goaltender|goalie|crease|defen[cs]eman|short[- ]?handed|empty net|one[- ]timer|neutral zone|top shelf"
+               r"|goaltender|goalie|crease|defen[cs]em[ae]n|short[- ]?handed|empty net|one[- ]timer|neutral zone|top shelf"
                r"|(five|5)[- ]hole|butterfly|(first|second|third|1st|2nd|3rd) period|breakaway|odd[- ]man rush"
-               r"|forecheck\w*|backhand\w*|penalty box|takeaway|hockey game|line change|between the pipes",
+               r"|forecheck\w*|back ?hand\w*|penalty box|takeaway|hockey game|line change|between the pipes"
+               r"|red line|goal line|behind the net|(left|right|far|near) wing|high[- ]sticking|tripping|hooking"
+               r"|poke check|half wall|the slot|offensive zone|defensive zone|loose puck",
                r"shot|save|saved|period|zone|net|boards|rebound|glove|stick|skates?|circle|goal|goals|scored|pass"
-               r"|corner|point|hockey|shift|bench|checked|on the ice|center"),
+               r"|corner|point|hockey|shift|bench|checked|on the ice|center|wing|whistle|minor|pads?|post|deflect\w*"
+               r"|chips?|chipped|dumps?|dumped|clears?|slot|lead|to go|to play"),
     "football": (r"line of scrimmage|first down|second down|third down|fourth down|first and|second and|third and"
                  r"|fourth and|touchdown|field goal|end zone|quarterback|handoff|shotgun|snap|blitz|sack|interception"
-                 r"|incomplete|punt|kickoff|running back|wide receiver|red zone|two[- ]minute warning|flag on the play",
-                 r"yard|yards|pass|drive|tackle|pocket|huddle|rush|carry|coverage|sideline|receiver|timeout|offense|defense"),
+                 r"|incomplete|punt|kickoff|running back|wide receiver|red zone|two[- ]minute warning|flag on the play"
+                 r"|under center|play action|the pistol|hash(es)?|man coverage|passing down|defensive front",
+                 r"yard|yards|pass|drive|tackle|pocket|huddle|rush|carry|coverage|sideline|receiver|timeout|offense|defense"
+                 r"|throws?|threw|fumble|complete|quarter|secondary|linebacker|cornerback|to go"),
     "basketball": (r"layup|lay-up|jumper|jump shot|three[- ]pointer|three[- ]point|free throws?|shot clock|dribbl\w*"
-                   r"|baseline|in the paint|dunk|fast break|point guard|tip[- ]off|inbound\w*|from downtown|and one|backcourt",
-                   r"rebound|foul|fouled|assist|bucket|basket|timeout|guard|forward|possession|steal|turnover|drive"),
+                   r"|baseline|in the paint|dunk\w*|fast ?break|point guard|tip[- ]off|inbound\w*|from downtown|back ?court"
+                   r"|front ?court|half ?court|full ?court|time ?line|lay up|corner three|for three|a three|three ball|threes"
+                   r"|put ?back|pull[- ]up|top of the (key|circle)|foul line|charity stripe|double[- ]team|(in|into|of) the lane"
+                   r"|(left|right|deep|far|near) wing|(left|right) elbow|at the rim|jab step|bounce pass|alley[- ]oop"
+                   r"|high post|low post|second chance|off the (glass|rim)|step[- ]back",
+                   r"rebounds?|foul|fouled|assists?|bucket|basket|time ?out|guard|forward|possession|steals?|turnovers?|drives?"
+                   r"|rim|lane|wing|shoots?|shot|misse[sd]|boards?|screen|corner|fires|dribbles?|no good|banks?|whistle"
+                   r"|(left|right) hand|(first|second) half|(first|second|third|fourth) quarter|to go|to play|unanswered"),
     "baseball": (r"strike (one|two|three)|ball (one|two|three|four)|full count|pitch(es|er)?|inning|home run|double play"
                  r"|bases loaded|ground(s|ed)? out|fly ball|line drive|strikeout|struck out|dugout|bullpen|on deck",
                  r"swing|foul|count|outs?|runner|base|batter|catcher|mound|hit"),
@@ -500,10 +521,73 @@ SPORT_TERMS = {
                r"cross|corner|goal|shot|ball|pass|minute|pitch|wing|touch"),
     "hockey_fr": (r"rondelle|mise au jeu|avantage num[ée]rique|d[ée]gagement refus[ée]|hors[- ]jeu|gardien|enclave"
                   r"|lancer frapp[ée]|tir des poignets|filet d[ée]sert|ligne bleue|en d[ée]savantage",
-                  r"lancer|tir|arr[êe]t|p[ée]riode|zone|filet|bande|rebond|passe|but|coin|d[ée]fenseur"),
+                  r"lancer|tir|arr[êe]t|p[ée]riode|zone|filet|bande|rebond|passe|but|coin|d[ée]fenseur|disque|d[ée]gage\w*"
+                  r"|poteau|entraîneur|match|attaque|d[ée]fensive|offensive|patins?"),
 }
 LEAGUE_SPORT = {"NHL": "hockey", "NFL": "football", "NCAAF": "football", "CFL": "football", "NBA": "basketball",
                 "NCAAB": "basketball", "NCAAWB": "basketball", "MLB": "baseball", "MLS": "soccer"}
+
+
+# Surnames that are also everyday words can't identify a player; very common ones count for half
+WORDS = set("""back best bell black book but card carry close coach cook cover drive fall field fields fire ford fox
+friend glass gold good grant gray green guard hall hand hard hill home hope hunt key king knight lane law likely little
+long love major mark may miles mark mills moody north page parks paul pleasant point ponder poser post power price queen
+quick reach read rich rise rock rose sage sharp short small snow steel stone story strong summers swift temple tie
+trusler wade walk wall ward watts wells west wheat white wise wood woods young banks branch best cash chase cross day
+early early eastern faith farmer fisher golden jet joy justice lay light love marshall mercy moss noble oates perfect
+place rice rivers sellers sessions shell short singletary standard starr summer sweet waters washington winter""".split())
+COMMON = set("""smith johnson williams brown jones garcia miller davis rodriguez martinez hernandez lopez gonzalez wilson
+anderson thomas taylor moore jackson martin lee perez thompson harris clark lewis robinson walker allen wright scott
+torres hughes nelson baker adams campbell mitchell roberts carter phillips evans turner parker collins edwards stewart
+morris murphy cooper richardson howard peterson bailey kelly james bennett george henry jordan ryan russell simmons
+foster graham sullivan wallace cole alexander hamilton marshall murray owens reed ross ellis""".split())
+
+
+def last_names(names):
+    """Surnames that can be recognised in commentary."""
+    out = set()
+    for n in names:
+        n = re.sub(r"\b(Jr|Sr|II|III|IV|V)\b\.?", "", n or "").strip().lower()
+        if len(n) >= 4 and n not in WORDS:
+            out.add(n)
+    return sorted(out)
+
+
+def roster(db, league, team_id):
+    """Surnames of an ESPN team's players, read once a week."""
+    if not team_id or team_id == "None" or league not in ESPN_PATH:
+        return []
+    key = f"roster|{league}|{team_id}"
+    try:
+        saved = json.loads(updates.setting(db, key, "null"))
+    except ValueError:
+        saved = None
+    if saved and time.time() - saved["at"] < 7 * 86400:
+        return saved["names"]
+    j = get_json(f"{ESPN}{ESPN_PATH[league]}/teams/{team_id}/roster")
+    people = [p for a in (j or {}).get("athletes") or [] for p in (a.get("items") or [a])]
+    names = last_names([p.get("lastName") for p in people])
+    if not names:
+        return saved["names"] if saved else []
+    updates.set_setting(db, key, json.dumps({"at": time.time(), "names": names}))
+    return names
+
+
+def players_in(text, names):
+    """How many of the players are named: 1 each, 0.5 for a very common surname. The transcription misspells names,
+    so close spellings of the longer ones count."""
+    said = {w.lower() for w in re.findall(r"\b[A-ZÀ-Ý][\w'’-]{3,}", text)}
+    whole, total, who = text.lower(), 0.0, []
+    for n in names:
+        if n in said or (" " in n and n in whole):
+            hit = True
+        else:
+            hit = len(n) >= 6 and any(w[0] == n[0] and abs(len(w) - len(n)) <= 2 and w not in WORDS and
+                                      difflib.SequenceMatcher(None, n, w).ratio() >= 0.84 for w in said)
+        if hit:
+            total += 0.5 if n in COMMON else 1
+            who.append(n)
+    return total, who
 
 
 def sport_score(text, league, lang):
@@ -531,10 +615,13 @@ def classify(job, res, text):
         return "OTHER", "no clear speech (music or noise)"
     score, terms = sport_score(text, job["league"], job.get("lang", "en"))
     own, opp = named_in(text, job.get("own", [])), named_in(text, job.get("opp", []))
-    res["own"], res["opp"] = bool(own), bool(opp)
-    named = own + opp
-    detail = f"sport {score} ({', '.join(terms[:6])})" + (f"; named {', '.join(named[:3])}" if named else "")
-    if score >= 4 and named:
+    n_own, who_own = players_in(text, job.get("own_players", []))
+    n_opp, who_opp = players_in(text, [n for n in job.get("opp_players", []) if n not in who_own])
+    n = n_own + n_opp
+    res["own"], res["opp"] = bool(own) or n_own >= 1 or n >= 2, bool(opp) or n_opp >= 1
+    named = own + opp + who_own + who_opp
+    detail = f"sport {score} ({', '.join(terms[:6])})" + (f"; named {', '.join(named[:5])}" if named else "")
+    if (score >= 4 and (own or opp)) or (score >= 3 and n >= 2) or (score >= 2 and n >= 3):
         return "GAME", detail
     if score >= 4:
         return "MAYBE", detail
@@ -671,6 +758,8 @@ def run(cfg, args):
     checked = 0
     deadline = t_start + cfg["run_budget_seconds"]
     if jobs:
+        for j in [x for job in jobs for x in [job, *job["also"]]]:
+            j["own_players"], j["opp_players"] = (roster(db, j["league"], i) for i in j.get("ids") or (None, None))
         asr = Transcriber(cfg)
         workdir = tempfile.mkdtemp(prefix="ffr-")
 
