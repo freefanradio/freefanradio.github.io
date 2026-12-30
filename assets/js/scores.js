@@ -340,6 +340,12 @@
     const codeOf = (x) => ((team(x.slug) || {}).abbr || '') + (isFr(x.id) ? ' · FR' : '');
 
     function tuner(g, st) {
+        const bars = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
+        // Only one station: same look, no arrows, and room for its full name
+        if (st.all.length === 1) {
+            return '<div class="tuner is-single"><div class="tuner-now"><span class="tuner-name">' + bars + '<span>' + esc(stationName(st.current.id)) + '</span></span>' +
+                '<small>' + esc(codeOf(st.current)) + '</small></div></div>';
+        }
         const arrow = (step) => {
             const x = st.all[st.index + step];
             if (!x) return '<span></span>';
@@ -349,7 +355,7 @@
             return '<button type="button" class="tuner-btn' + (next ? ' is-next' : '') + '" data-tune="' + step + '" data-game="' + esc(g.id) + '" aria-label="' + (next ? 'Next' : 'Previous') + ' station: ' + esc(stationName(x.id) + ', ' + codeOf(x)) + '">' + (next ? text + icon : icon + text) + '</button>';
         };
         return '<div class="tuner" role="group" aria-label="Choose a station">' + arrow(-1) +
-            '<div class="tuner-now"><span class="tuner-name"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>' + esc(shortName(st.current.id)) + '</span></span>' +
+            '<div class="tuner-now"><span class="tuner-name">' + bars + '<span>' + esc(shortName(st.current.id)) + '</span></span>' +
             '<small>' + esc(codeOf(st.current)) + ' · ' + (st.index + 1) + ' of ' + st.all.length + '</small></div>' + arrow(1) + '</div>';
     }
 
@@ -366,11 +372,11 @@
         const st = shownStation(g);
         const primary = st.current;
         const link = team(g.slugs[0]);
-        // Several stations: the tuner. One station, or a finished game: a plain line.
-        const foot = !primary ? '' : (st.all.length > 1 && g.state !== 'post' ? tuner(g, st) : '<span class="game-sub">' + esc('On ' + labelOf(primary.id)) + '</span>');
+        // The station line: the tuner, or plain text once the game is finished
+        const foot = !primary ? '' : (g.state !== 'post' ? tuner(g, st) : '<span class="game-sub">' + esc('On ' + labelOf(primary.id)) + '</span>');
         return '<div class="game-card score-card' + (g.state === 'in' ? ' is-live' : '') + '"' +
             (primary ? ' data-tuned="' + esc(g.id) + '" data-station="' + esc(primary.id) + '"' : '') + '>' +
-            '<div class="game-top">' + badge(g) + '<span class="muted small">' + esc(g.league) + '</span></div>' +
+            '<div class="game-top">' + badge(g) + '</div>' +
             '<div class="game-body"><a class="game-lines" href="' + esc(link ? link.page : '/teams/') + '">' +
             line(g.away, dimAway) + line(g.home, dimHome) + '</a>' +
             (primary ? '<button type="button" class="play-circle play-station-btn" data-station-id="' + esc(primary.id) + '" data-team="' + esc(primary.slug) +
@@ -402,12 +408,12 @@
             leagueOrder = LEAGUE_ORDER.slice().sort((a, b) => (b === shownLeague) - (a === shownLeague));
         }
         const leagues = leagueOrder.filter(l => withGames.has(l));
-        // League buttons only when there's more than one league today
+        // Always shown, even with one league today: the cards don't repeat the league
         const bar = $('[data-score-leagues]', wrap);
         if (bar.dataset.leagues !== leagues.join()) {
             bar.dataset.leagues = leagues.join();
-            bar.innerHTML = leagues.length > 1 ? leagues.map(l =>
-                '<button type="button" class="chip chip-sm" data-score-league="' + esc(l) + '">' + esc(l) + '</button>').join('') : '';
+            bar.innerHTML = leagues.map(l =>
+                '<button type="button" class="chip chip-sm" data-score-league="' + esc(l) + '">' + esc(l) + '</button>').join('');
         }
         $$('[data-score-league]', bar).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scoreLeague === shownLeague)));
         // Your teams first, then live, then upcoming; finished games go to the bottom

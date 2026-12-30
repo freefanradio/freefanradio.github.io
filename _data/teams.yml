@@ -1302,6 +1302,7 @@
   stations:
     - id: wtdr927
     - id: waao937
+      heard: 2026-12-30
 
 - slug: baylor-bears-football
   name: Baylor Bears Football
@@ -1975,6 +1976,7 @@
   stations:
     - id: wsjm949
     - id: widl921
+      heard: 2026-12-30
 
 - slug: michigan-state-spartans-basketball
   name: "Michigan State Spartans Basketball"
