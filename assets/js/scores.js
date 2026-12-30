@@ -298,19 +298,33 @@
         return lists.flat();
     }
 
-    // The station a game card plays: a starred one among its teams, else your team's, else the home side's
+    // Teams split between stations (_data/radio_games.yml): the one that has this game
+    const easternDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+    const scheduledStation = (slug, g) => {
+        const id = ((team(slug) || {}).radio || {})[easternDay(g.start)];
+        return id && (team(slug).stations || []).includes(id) ? id : null;
+    };
+
+    // The station a game card plays: a starred one among its teams, else your team's,
+    // else the Canadian side's, else the home side's
     function gameStations(g) {
         const favs = favStations();
         const mine = myTeams();
-        const ordered = g.slugs.slice().sort((a, b) => (mine.includes(a) ? 0 : 1) - (mine.includes(b) ? 0 : 1) || (a === g.home.slug ? 0 : 1) - (b === g.home.slug ? 0 : 1));
+        const no = (test) => (test ? 0 : 1);
+        const ordered = g.slugs.slice().sort((a, b) => no(mine.includes(a)) - no(mine.includes(b)) ||
+            no(team(a).ca) - no(team(b).ca) || no(a === g.home.slug) - no(b === g.home.slug));
         const all = [];
-        ordered.forEach(slug => (team(slug).stations || []).forEach(id => { if (!all.some(x => x.id === id)) all.push({ id, slug }); }));
-        // First starred station, in the order the listener starred them
-        const starredId = favs.find(id => all.some(x => x.id === id));
+        const scheduled = ordered.map(slug => scheduledStation(slug, g)).filter(Boolean);
+        ordered.forEach(slug => (team(slug).stations || []).slice()
+            .sort((a, b) => no(scheduled.includes(a)) - no(scheduled.includes(b)))
+            .forEach(id => { if (!all.some(x => x.id === id)) all.push({ id, slug }); }));
+        // First starred station, in the order the listener starred them (the one that has the game, if it's starred)
+        const starred = favs.filter(id => all.some(x => x.id === id));
+        const starredId = starred.find(id => scheduled.includes(id)) || starred[0];
         let primary = all.find(x => x.id === starredId);
         if (!primary) {
             const slug = ordered[0];
-            const id = window.FFR ? window.FFR.firstStationOf(slug) : all[0] && all[0].id;
+            const id = scheduledStation(slug, g) || (window.FFR ? window.FFR.firstStationOf(slug) : all[0] && all[0].id);
             primary = all.find(x => x.id === id) || all[0];
         }
         return { primary, all };

@@ -1,3 +1,8 @@
+{%- comment -%}
+ca: a Canadian team; game cards offer its station first (scores.js).
+radio: game day (Eastern) -> station that has the game, from _data/radio_games.yml, for teams split between stations.
+{%- endcomment -%}
+{%- assign ca_cities = "Toronto,Montreal,Ottawa,Winnipeg,Calgary,Edmonton,Vancouver" | split: "," -%}
 {
 {%- for t in site.data.teams %}
   {%- assign ids = "" | split: "" -%}
@@ -12,6 +17,8 @@
     "espn_id": {{ t.espn_id | jsonify }},
     "stations": {{ ids | jsonify }},
     "fr": {{ fr | jsonify }},
+    {% if t.league == 'CFL' or ca_cities contains t.city %}"ca": true,{% endif %}
+    {% assign rg = site.data.radio_games[t.slug] %}{% if rg %}"radio": { {%- for g in rg.games %}"{{ g.start | slice: 0, 10 }}": {{ g.station | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor -%} },{% endif %}
     "page": {{ '/teams/' | append: t.slug | append: '/' | relative_url | jsonify }}
   }{% unless forloop.last %},{% endunless %}
 {%- endfor %}
