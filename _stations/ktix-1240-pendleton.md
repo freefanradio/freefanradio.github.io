@@ -10,6 +10,7 @@ genre: "Local radio / Sports"
 category: "sports"
 stream_url: "https://playerservices.streamtheworld.com/api/livestream-redirect/KTIXAM.mp3"
 teams:
+  - "Oregon Ducks Football"
   - "Oregon State Beavers Basketball"
 ---
 

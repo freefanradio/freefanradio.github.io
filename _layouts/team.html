@@ -67,6 +67,8 @@ layout: default
     </section>
     {% endif %}
 
+    {% if team.stations.size == 0 %}<p class="muted section">No radio station to play for this team right now.</p>{% endif %}
+
     {% if team.note %}<p class="note section">{{ team.note }}</p>{% endif %}
     <p class="muted small">Checked {{ team.checked | append: '-01' | date: '%B %Y' }}. Radio rights change; tell us if something's wrong.</p>
 

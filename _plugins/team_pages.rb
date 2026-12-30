@@ -1,4 +1,6 @@
 # Generates one page per team in _data/teams.yml at /teams/<slug>/.
+# First it sorts each team's stations for the whole site: blocked ones move to `blocked_stations`
+# (never offered), then stations heard with the team's game come before the others.
 module FreeFanRadio
   class TeamPageGenerator < Jekyll::Generator
     safe true
@@ -6,6 +8,10 @@ module FreeFanRadio
 
     def generate(site)
       (site.data["teams"] || []).each do |team|
+        blocked, offered = (team["stations"] || []).partition { |s| s["blocked"] }
+        heard, others = offered.partition { |s| s["heard"] }
+        team["blocked_stations"] = blocked
+        team["stations"] = heard + others
         page = Jekyll::PageWithoutAFile.new(site, site.source, "teams/#{team['slug']}", "index.html")
         page.content = ""
         page.data.merge!(

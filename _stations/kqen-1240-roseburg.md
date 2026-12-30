@@ -10,6 +10,7 @@ genre: "Local radio / Sports"
 category: "sports"
 stream_url: "https://live.amperwave.net/direct/brooke-kqenamaac-ibc4"
 teams:
+  - "Oregon Ducks Football"
   - "Oregon Ducks Basketball"
 ---
 

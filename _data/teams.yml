@@ -3,6 +3,9 @@
 # or `name:` for a station we don't stream yet. `lang: fr` marks French.
 # abbr: scoreboard code (ESPN abbreviation for NHL/NFL/NBA/MLB/MLS/NCAAF/NCAAB); espn_id: ESPN team id when the
 # schedule needs it (MLS, NCAAF, NCAAB); tsdb: TheSportsDB team id (CFL scores).
+# heard: last day the team's game was heard on this station from Canada; those stations are offered first.
+# blocked: last day the station refused this team's game in Canada. It stays here as a record and the site never
+# offers it for this team (it can still play for other teams). Delete the line to offer it again.
 # Add a team = add an entry here. Update `checked:` when you re-verify.
 
 - slug: toronto-maple-leafs
@@ -38,6 +41,7 @@
   checked: 2026-10
   stations:
     - id: tsn1200
+      heard: 2026-12-29
     - id: ckof1047
       lang: fr
 
@@ -50,6 +54,7 @@
   checked: 2026-10
   stations:
     - id: cjob680
+      heard: 2026-12-28
 
 - slug: calgary-flames
   name: Calgary Flames
@@ -60,6 +65,7 @@
   checked: 2026-10
   stations:
     - id: qr770
+      heard: 2026-12-29
 
 - slug: edmonton-oilers
   name: Edmonton Oilers
@@ -70,6 +76,7 @@
   checked: 2026-10
   stations:
     - id: ched880
+      heard: 2026-12-28
 
 - slug: vancouver-canucks
   name: Vancouver Canucks
@@ -80,6 +87,7 @@
   checked: 2026-12
   stations:
     - id: kiss1049
+      heard: 2026-12-28
 
 - slug: buffalo-sabres
   name: Buffalo Sabres
@@ -102,6 +110,7 @@
   stations:
     - id: whtc1450
     - id: widl921
+      heard: 2026-12-29
     - name: 97.1 The Ticket Detroit (flagship)
   note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County.
 
@@ -114,6 +123,7 @@
   checked: 2026-12
   stations:
     - id: wgn720
+      heard: 2026-12-29
   note: WGN 720 carried the live Blackhawks call when we tested from Canada.
 
 - slug: minnesota-wild
@@ -125,6 +135,7 @@
   checked: 2026-12
   stations:
     - id: kfan1003
+      heard: 2026-12-28
   note: KFAN 100.3 carried the live Wild call when we tested from Canada. It is an iHeart station, and iHeart blocks some games outside its area, so availability can change by game.
 
 - slug: seattle-kraken
@@ -136,6 +147,7 @@
   checked: 2026-12
   stations:
     - id: kjr950
+      heard: 2026-12-22
   note: KJR 950 carried the live Kraken call when we tested from Canada. It is an iHeart station, and iHeart blocks some games outside its area, so availability can change by game.
 
 - slug: los-angeles-kings
@@ -147,6 +159,7 @@
   checked: 2026-12
   stations:
     - id: klaa830
+      heard: 2026-12-28
   note: KLAA 830 carries some Kings games, not all of them. It played the live Kings call when we tested from Canada. Check lakings.com for the station of each game.
 
 - slug: columbus-blue-jackets
@@ -158,7 +171,9 @@
   checked: 2026-12
   stations:
     - id: wbns971
+      heard: 2026-12-27
     - id: cbjradio
+      heard: 2026-12-27
   note: 97.1 The Fan and Blue Jackets Radio both carried the live Blue Jackets call when we tested from Canada.
 
 - slug: st-louis-blues
@@ -170,6 +185,7 @@
   checked: 2026-12
   stations:
     - id: wxos1011
+      heard: 2026-12-29
   note: 101 ESPN carried the live Blues call when we tested from Canada.
 
 - slug: boston-bruins
@@ -181,6 +197,7 @@
   checked: 2026-12
   stations:
     - id: wbz985
+      heard: 2026-12-27
   note: 98.5 The Sports Hub carried the live Bruins call when we tested from Canada.
 
 - slug: new-jersey-devils
@@ -192,6 +209,7 @@
   checked: 2026-12
   stations:
     - id: devilsradio
+      heard: 2026-12-29
   note: Devils Radio carried the live Devils call when we tested from Canada.
 
 - slug: dallas-stars
@@ -203,6 +221,7 @@
   checked: 2026-12
   stations:
     - id: ktck1310
+      heard: 2026-12-29
   note: The Ticket 1310 carried the live Stars call when we tested from Canada.
 
 - slug: anaheim-ducks
@@ -214,6 +233,7 @@
   checked: 2026-12
   stations:
     - id: ducksstream
+      heard: 2026-12-29
 
 - slug: carolina-hurricanes
   name: Carolina Hurricanes
@@ -223,6 +243,9 @@
   aka: [Hurricanes, Canes]
   checked: 2026-12
   stations:
+    - name: 99.9 The Fan (WCMC)
+      stream: https://ais-sa8.cdnstream1.com/2750_64.aac
+      blocked: 2026-12-28
     - name: 99.9 The Fan Raleigh (flagship)
 
 - slug: colorado-avalanche
@@ -235,7 +258,9 @@
   stations:
     - id: kfka1310
     - id: knfo1061
-    - name: Altitude 92.5 Denver (flagship)
+      heard: 2026-12-29
+    - id: kkse925
+      heard: 2026-12-29
 
 - slug: florida-panthers
   name: Florida Panthers
@@ -246,6 +271,7 @@
   checked: 2026-12
   stations:
     - id: wcth1003
+      heard: 2026-12-28
     - name: WQAM 104.3 Miami (flagship)
 
 - slug: nashville-predators
@@ -257,6 +283,7 @@
   checked: 2026-12
   stations:
     - id: wprt1025
+      heard: 2026-12-29
 
 - slug: new-york-islanders
   name: New York Islanders
@@ -278,6 +305,7 @@
   checked: 2026-12
   stations:
     - id: espnny880
+      heard: 2026-12-29
 
 - slug: philadelphia-flyers
   name: Philadelphia Flyers
@@ -289,6 +317,7 @@
   stations:
     - id: wpen975
     - id: wmmr933
+      heard: 2026-12-29
 
 - slug: pittsburgh-penguins
   name: Pittsburgh Penguins
@@ -300,6 +329,7 @@
   stations:
     - id: wmbs590
     - id: wxdx1059
+      heard: 2026-12-29
 
 - slug: san-jose-sharks
   name: San Jose Sharks
@@ -310,6 +340,7 @@
   checked: 2026-12
   stations:
     - id: sharksaudio
+      heard: 2026-12-29
     - id: kahi950
 
 - slug: tampa-bay-lightning
@@ -321,6 +352,7 @@
   checked: 2026-12
   stations:
     - id: whpt1025
+      heard: 2026-12-29
 
 - slug: utah-mammoth
   name: Utah Mammoth
@@ -341,7 +373,9 @@
   checked: 2026-12
   stations:
     - id: kvgs1079
+      heard: 2026-12-29
     - id: kely1230
+      heard: 2026-12-29
 
 - slug: washington-capitals
   name: Washington Capitals
@@ -352,6 +386,7 @@
   checked: 2026-12
   stations:
     - id: wfed1500
+      heard: 2026-12-28
     - name: 106.7 The Fan Washington (flagship)
 
 - slug: toronto-argonauts
@@ -482,7 +517,10 @@
   aka: [Lions]
   checked: 2026-12
   stations:
+    - id: widl921
+      blocked: 2026-12-28
     - id: whtc1450
+      heard: 2026-12-28
     - name: 97.1 The Ticket Detroit (flagship)
   note: 97.1 The Ticket's FM signal reaches Windsor and much of Essex County. NFL play-by-play isn't always allowed on online streams.
 
@@ -542,6 +580,7 @@
   checked: 2026-11
   stations:
     - id: wgow1150
+      heard: 2026-12-27
   note: WGOW carried the live Titans call when we tested from Canada, but its stream is sometimes blocked outside the US. If it doesn't play, try again closer to kickoff.
 
 - slug: kansas-city-chiefs
@@ -553,6 +592,7 @@
   checked: 2026-12
   stations:
     - id: ksjq927
+      heard: 2026-12-27
   note: Missouri affiliate KSJQ 92.7 carried the live Chiefs call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
 
 - slug: san-francisco-49ers
@@ -564,6 +604,7 @@
   checked: 2026-12
   stations:
     - id: kboy957
+      heard: 2026-12-27
   note: Oregon affiliate KBOY 95.7 carried the live 49ers call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
 
 - slug: dallas-cowboys
@@ -575,6 +616,7 @@
   checked: 2026-12
   stations:
     - id: kbst1490
+      heard: 2026-12-27
   note: Texas affiliate KBST 1490 carried the live Cowboys call when we tested from Canada. NFL play-by-play isn't always allowed on online streams.
 
 - slug: new-york-giants
@@ -835,6 +877,7 @@
   stations:
     - id: tsn1050
     - id: sn590
+      blocked: 2026-12-28
   note: Raptors radio games are split between TSN 1050 and Sportsnet 590, so check which station has tonight's game.
 
 - slug: atlanta-hawks
@@ -857,6 +900,7 @@
   checked: 2026-12
   stations:
     - id: wbz985
+      heard: 2026-12-28
 
 - slug: brooklyn-nets
   name: Brooklyn Nets
@@ -899,7 +943,9 @@
   checked: 2026-12
   stations:
     - id: wtam1100
+      heard: 2026-12-28
     - id: wmms1007
+      heard: 2026-12-28
 
 - slug: dallas-mavericks
   name: Dallas Mavericks
@@ -952,6 +998,7 @@
   checked: 2026-12
   stations:
     - id: kbme790
+      blocked: 2026-12-30
 
 - slug: indiana-pacers
   name: Indiana Pacers
@@ -962,6 +1009,7 @@
   checked: 2026-12
   stations:
     - id: wfni1075
+      blocked: 2026-12-29
 
 - slug: la-clippers
   name: LA Clippers
@@ -1013,6 +1061,7 @@
   checked: 2026-12
   stations:
     - id: wtmj620
+      heard: 2026-12-29
 
 - slug: minnesota-timberwolves
   name: Minnesota Timberwolves
@@ -1063,6 +1112,7 @@
   checked: 2026-12
   stations:
     - id: wygm969
+      blocked: 2026-12-29
 
 - slug: philadelphia-76ers
   name: Philadelphia 76ers
@@ -1195,7 +1245,9 @@
   checked: 2026-12
   stations:
     - id: kpug1170
+      heard: 2026-12-22
     - id: kela1470
+      heard: 2026-12-22
   note: KPUG 1170 and KELA 1470 both carried the live Huskies call when we tested from Canada.
 
 - slug: virginia-tech-hokies-football
@@ -1208,6 +1260,7 @@
   checked: 2026-12
   stations:
     - id: wbbc935
+      heard: 2026-12-28
   note: WBBC 93.5 carried the live Hokies call when we tested from Canada.
 
 - slug: alabama-crimson-tide-football
@@ -1220,6 +1273,7 @@
   checked: 2026-12
   stations:
     - id: wafn927
+      heard: 2026-12-18
   note: WAFN 92.7 carried the live Alabama call when we tested from Canada.
 
 - slug: arizona-wildcats-football
@@ -1232,7 +1286,9 @@
   checked: 2026-12
   stations:
     - id: kcub1290
+      heard: 2026-12-28
     - id: khyt1075
+      heard: 2026-12-28
     - id: kvwm970
 
 - slug: auburn-tigers-football
@@ -1269,7 +1325,13 @@
   checked: 2026-12
   stations:
     - id: wrhi1340
+      heard: 2026-12-29
     - id: wkdk1240
+      heard: 2026-12-29
+    - id: wwbd947
+      heard: 2026-12-29
+    - id: wqsc1340
+      heard: 2026-12-29
 
 - slug: duke-blue-devils-football
   name: Duke Blue Devils Football
@@ -1281,7 +1343,9 @@
   checked: 2026-12
   stations:
     - id: wkrx967
+      heard: 2026-12-28
     - id: wdnc620
+      heard: 2026-12-28
     - id: wzky1580
 
 - slug: florida-gators-football
@@ -1435,7 +1499,13 @@
   checked: 2026-12
   stations:
     - id: knid1071
+      blocked: 2026-12-29
     - id: kwon1400
+      heard: 2026-12-29
+    - id: ktmc1051
+      heard: 2026-12-29
+    - id: kaco985
+      heard: 2026-12-29
 
 - slug: ole-miss-rebels-football
   name: Ole Miss Rebels Football
@@ -1458,7 +1528,12 @@
   aka: ["Oregon", "Ducks"]
   checked: 2026-12
   stations:
+    - id: ktix1240
+      heard: 2026-12-29
+    - id: kqen1240
+      heard: 2026-12-29
     - id: kbnd1110
+      blocked: 2026-12-29
 
 - slug: penn-state-nittany-lions-football
   name: Penn State Nittany Lions Football
@@ -1481,7 +1556,10 @@
   checked: 2026-12
   stations:
     - id: wrhm1071
+      heard: 2026-12-29
     - id: wrix1031
+    - id: wwik989
+      heard: 2026-12-29
 
 - slug: texas-longhorns-football
   name: Texas Longhorns Football
@@ -1551,6 +1629,7 @@
   checked: 2026-12
   stations:
     - id: wmrn1490
+      heard: 2026-12-22
   note: WMRN 1490 carried the live Buckeyes men's basketball call when we tested from Canada. It is an iHeart station, and iHeart blocks some games outside its area, so availability can change by game.
 
 - slug: syracuse-orange-basketball
@@ -1563,6 +1642,7 @@
   checked: 2026-12
   stations:
     - id: waub1590
+      heard: 2026-12-29
   note: WAUB 1590 carried the live Syracuse men's basketball call when we tested from Canada.
 
 - slug: alabama-crimson-tide-basketball
@@ -1587,7 +1667,9 @@
   checked: 2026-12
   stations:
     - id: kcub1290
+      heard: 2026-12-28
     - id: khyt1075
+      heard: 2026-12-28
     - id: kvwm970
 
 - slug: arizona-state-sun-devils-basketball
@@ -1612,7 +1694,13 @@
   checked: 2026-12
   stations:
     - id: kwoz1033
+      heard: 2026-12-29
     - id: kqsm921
+      blocked: 2026-12-29
+    - id: kaks995
+      heard: 2026-12-29
+    - id: kbfc935
+      heard: 2026-12-29
 
 - slug: auburn-tigers-basketball
   name: "Auburn Tigers Basketball"
@@ -1636,6 +1724,7 @@
   checked: 2026-12
   stations:
     - id: krzi1660
+      heard: 2026-12-29
     - id: ksky660
 
 - slug: california-golden-bears-basketball
@@ -1661,6 +1750,8 @@
   stations:
     - id: wrhi1340
     - id: wkdk1240
+    - id: wwbd947
+      heard: 2026-12-29
 
 - slug: colorado-buffaloes-basketball
   name: "Colorado Buffaloes Basketball"
@@ -1697,6 +1788,7 @@
   checked: 2026-12
   stations:
     - id: wruf850
+      heard: 2026-12-29
     - id: wwjb1450
 
 - slug: florida-state-seminoles-basketball
@@ -1721,6 +1813,9 @@
   stations:
     - id: wlbb1330
     - id: wsb750
+      heard: 2026-12-29
+    - id: wgac580
+      heard: 2026-12-29
 
 - slug: georgia-tech-yellow-jackets-basketball
   name: "Georgia Tech Yellow Jackets Basketball"
@@ -1744,7 +1839,12 @@
   checked: 2026-12
   stations:
     - id: wdws1400
+      blocked: 2026-12-29
     - id: wbgz1570
+    - id: wfxn1230
+      heard: 2026-12-29
+    - id: wsoy1340
+      heard: 2026-12-29
 
 - slug: iowa-hawkeyes-basketball
   name: "Iowa Hawkeyes Basketball"
@@ -1756,7 +1856,10 @@
   checked: 2026-12
   stations:
     - id: kuoo1039
+      heard: 2026-12-29
     - id: ksib1013
+    - id: kdhk1005
+      heard: 2026-12-29
 
 - slug: iowa-state-cyclones-basketball
   name: "Iowa State Cyclones Basketball"
@@ -1768,7 +1871,11 @@
   checked: 2026-12
   stations:
     - id: kcim1380
+      heard: 2026-12-29
     - id: kiic967
+      heard: 2026-12-29
+    - id: kche921
+      heard: 2026-12-29
 
 - slug: kansas-jayhawks-basketball
   name: "Kansas Jayhawks Basketball"
@@ -1780,7 +1887,9 @@
   checked: 2026-12
   stations:
     - id: klwn1320
+      heard: 2026-12-29
     - id: kbgl1069
+      heard: 2026-12-29
 
 - slug: kansas-state-wildcats-basketball
   name: "Kansas State Wildcats Basketball"
@@ -1793,6 +1902,9 @@
   stations:
     - id: kman1350
     - id: khmy931
+      heard: 2026-12-29
+    - id: krdq1003
+      heard: 2026-12-29
 
 - slug: kentucky-wildcats-basketball
   name: "Kentucky Wildcats Basketball"
@@ -1875,6 +1987,7 @@
   stations:
     - id: wkjc1047
     - id: wjr760
+      heard: 2026-12-29
 
 - slug: minnesota-golden-gophers-basketball
   name: "Minnesota Golden Gophers Basketball"
@@ -1945,7 +2058,9 @@
   checked: 2026-12
   stations:
     - id: wzky1580
+      heard: 2026-12-29
     - id: wral1015
+      heard: 2026-12-29
 
 - slug: northwestern-wildcats-basketball
   name: "Northwestern Wildcats Basketball"
@@ -2004,6 +2119,7 @@
   checked: 2026-12
   stations:
     - id: wymx991
+      heard: 2026-12-28
     - id: wjdr983
 
 - slug: oregon-ducks-basketball
@@ -2051,6 +2167,7 @@
   checked: 2026-12
   stations:
     - id: wctc1450
+      heard: 2026-12-29
 
 - slug: south-carolina-gamecocks-basketball
   name: "South Carolina Gamecocks Basketball"
@@ -2108,6 +2225,7 @@
   checked: 2026-12
   stations:
     - id: wtaw1620
+      heard: 2026-12-29
     - id: kzne1150
 
 - slug: texas-tech-red-raiders-basketball
@@ -2155,6 +2273,7 @@
   checked: 2026-12
   stations:
     - id: wina1070
+      heard: 2026-12-29
     - id: wfir960
 
 - slug: virginia-tech-hokies-basketball
