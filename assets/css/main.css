@@ -238,6 +238,11 @@ code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
 .game-line.dim { color: var(--text-3); }
 .game-sub { font-size: 14px; color: var(--text-2); }
 .game-card .play-circle { width: 72px; height: 72px; }
+.radio-badge { font-size: 13px; padding: 4px 8px; }
+.more-games summary { display: flex; align-items: center; gap: 8px; min-height: 48px; color: var(--text-2); font-weight: 600; cursor: pointer; }
+.more-games summary::-webkit-details-marker { display: none; }
+.more-games summary::after { content: '▾'; }
+.more-games[open] summary::after { content: '▴'; }
 .matchup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; text-align: center; }
 .matchup-team { display: flex; flex-direction: column; gap: 2px; }
 .matchup-abbr { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; }

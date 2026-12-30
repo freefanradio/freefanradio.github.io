@@ -1,0 +1,29 @@
+{%- comment -%}
+Upcoming games with the station that has each one, from _data/radio_games.yml. Pass team (a team from teams.yml).
+The list is plain text for search engines; games already over at publish time are left out.
+assets/js/radio-games.js hides the ones finished since then.
+{%- endcomment -%}
+{%- assign rg = site.data.radio_games[include.team.slug] -%}
+{%- assign over = site.time | date: "%s" | minus: 14400 -%}
+{%- assign short = include.team.aka | first | default: include.team.name -%}
+{%- assign upcoming = "" | split: "" -%}
+{%- for g in rg.games -%}{%- assign at = g.start | date: "%s" | plus: 0 -%}{%- if at > over -%}{%- assign upcoming = upcoming | push: g -%}{%- endif -%}{%- endfor -%}
+{%- if upcoming.size > 0 %}
+<section class="section" data-radio-games="{{ include.team.slug }}" data-team-short="{{ short | escape }}">
+    <h2 class="section-title">Which station has the {{ short }} game?</h2>
+    <ul class="row-list" data-radio-soon>
+        {%- for g in upcoming %}
+        {%- if forloop.index == 6 %}
+    </ul>
+    <details class="more-games">
+        <summary>All remaining games</summary>
+        <ul class="row-list" data-radio-later>
+        {%- endif %}
+        <li data-start="{{ g.start }}" data-station="{{ g.station }}"><span class="row-main"><span class="row-title">{% if g.vs %}vs. {{ g.vs }}{% else %}at {{ g.at }}{% endif %}</span><span class="row-sub">{{ g.start | date: "%a, %b %-d" }} · {{ g.start | date: "%-I:%M %p" | downcase | replace: ":00 ", " " }} ET</span></span><span class="badge badge-muted radio-badge">{{ rg.stations[g.station] }}</span></li>
+        {%- endfor %}
+    </ul>
+    {%- if upcoming.size > 5 %}
+    </details>
+    {%- endif %}
+</section>
+{%- endif %}

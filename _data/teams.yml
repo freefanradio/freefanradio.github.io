@@ -14,11 +14,11 @@
   abbr: TOR
   city: Toronto
   aka: [Leafs]
-  checked: 2026-10
+  checked: 2026-12
   stations:
     - id: tsn1050
     - id: sn590
-  note: Leafs radio rights are split between TSN 1050 and Sportsnet 590, so check which station has tonight's game.
+  note: Leafs radio games are split between TSN 1050 and Sportsnet 590. If you don't hear the game on one, try the other.
 
 - slug: montreal-canadiens
   name: Montreal Canadiens

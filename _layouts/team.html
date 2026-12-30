@@ -33,6 +33,7 @@ layout: default
         <p class="page-description">Where to listen to {{ team.name }} games live on the radio, from anywhere in Canada.</p>
     </header>
 
+    {% if site.data.radio_games[team.slug] %}<section class="section" data-radio-next hidden></section>{% endif %}
     <section class="section" data-team-games="{{ team.slug }}" hidden></section>
 
     {%- assign playable = '' | split: '' -%}
@@ -54,6 +55,8 @@ layout: default
         </div>
     </section>
     {% endif %}
+
+    {% include radio-games.html team=team %}
 
     {% if other.size > 0 %}
     <section class="section">

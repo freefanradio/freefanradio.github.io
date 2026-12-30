@@ -20,6 +20,10 @@ module FreeFanRadio
           "title" => "#{team['name']} Radio in Canada",
           "description" => "How to listen to #{team['name']} games on the radio in Canada: stations, live streams#{team['stations'].any? { |s| s['lang'] == 'fr' } ? ', French broadcast' : ''} and tips."
         )
+        if (site.data["radio_games"] || {})[team["slug"]]
+          short = (team["aka"] || []).first || team["name"]
+          page.data["description"] = "Which radio station has the #{short} game tonight? See the station for every game and listen live, free, from anywhere in Canada."
+        end
         site.pages << page
       end
     end

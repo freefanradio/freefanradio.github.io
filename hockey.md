@@ -21,35 +21,13 @@ Can't find your team? [Search all teams](/teams/).
     {% include station-card.html station_id="tsn-690-montreal" %}
 </div>
 
-## Hockey Programming Schedule
+## Good to know
 
-### Daily Shows
-- **Morning Skate** (6:00 AM - 9:00 AM) - Start your day with hockey news
-- **Afternoon Drive Hockey** (3:00 PM - 6:00 PM) - Trade rumors and analysis  
-- **Hockey Central** (6:00 PM - 7:00 PM) - In-depth hockey discussion
+### Which radio station has the Leafs game tonight?
+Leafs games are split between TSN 1050 and Sportsnet 590, so it depends on the night. The [Leafs page](/teams/toronto-maple-leafs/) shows which station has each game.
 
-### Game Days
-- **Pre-Game Shows** - 1 hour before puck drop
-- **Live Game Coverage** - Full play-by-play and analysis
-- **Post-Game Wrap** - Immediate reaction and highlights
+### Can I listen to the Canadiens or Senators in French?
+Yes. The [Canadiens page](/teams/montreal-canadiens/) and the [Senators page](/teams/ottawa-senators/) each have a French station and an English one.
 
-### Weekly Features
-- **Trade Deadline Special** - During trade season
-- **Draft Coverage** - Complete NHL Entry Draft coverage
-- **Playoffs Extended** - Enhanced playoff programming
-
-## Junior Hockey Coverage
-
-Listen to coverage of:
-- **OHL (Ontario Hockey League)**
-- **WHL (Western Hockey League)** 
-- **QMJHL (Quebec Major Junior Hockey League)**
-- **Memorial Cup** championship coverage
-
-## International Hockey
-
-Stay updated on:
-- **World Championships**
-- **Olympics** 
-- **World Junior Championships**
-- **Canada Cup / World Cup of Hockey**
+### Why do I hear another show during the game?
+Some stations can't stream certain games outside their area, so they play something else online. If your team has more than one station, try the next one.

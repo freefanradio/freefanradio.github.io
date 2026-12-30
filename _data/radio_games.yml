@@ -1,0 +1,60 @@
+# Which station has each game, for teams whose radio games are split between stations.
+# Used by _includes/radio-games.html on the team page. Top level = team slug from teams.yml.
+# at / vs: away or home. start: Eastern time, with its offset (-05:00 in winter, -04:00 from Mar 14, 2027).
+# stations: station_id -> short name shown on the page.
+#
+# Leafs sources (checked Dec 30, 2026):
+#   TSN 1050's games: https://www.tsn.ca/radio/toronto-1050/article/tsn-1050-maple-leafs-broadcast-schedule/
+#     (its times are the pregame show; the times here are the NHL's)
+#   Dates and times: https://api-web.nhle.com/v1/club-schedule-season/TOR/20262027
+#   Games TSN 1050 doesn't list are taken to be on Sportsnet 590 (no Sportsnet list found).
+# Update when a game moves, and for each new season.
+
+toronto-maple-leafs:
+  stations:
+    tsn1050: TSN 1050
+    sn590: Sportsnet 590
+  games:
+    - { start: "2026-12-30T22:00-05:00", at: Los Angeles Kings, station: tsn1050 }
+    - { start: "2027-01-02T19:00-05:00", at: San Jose Sharks, station: sn590 }
+    - { start: "2027-01-04T19:30-05:00", at: Washington Capitals, station: sn590 }
+    - { start: "2027-01-07T19:00-05:00", at: Philadelphia Flyers, station: sn590 }
+    - { start: "2027-01-09T19:00-05:00", vs: Philadelphia Flyers, station: tsn1050 }
+    - { start: "2027-01-11T19:30-05:00", vs: Winnipeg Jets, station: sn590 }
+    - { start: "2027-01-14T19:00-05:00", vs: Chicago Blackhawks, station: tsn1050 }
+    - { start: "2027-01-16T19:00-05:00", vs: Pittsburgh Penguins, station: sn590 }
+    - { start: "2027-01-18T19:30-05:00", vs: St. Louis Blues, station: sn590 }
+    - { start: "2027-01-20T19:30-05:00", at: Ottawa Senators, station: tsn1050 }
+    - { start: "2027-01-23T19:00-05:00", at: St. Louis Blues, station: sn590 }
+    - { start: "2027-01-26T19:00-05:00", vs: Calgary Flames, station: tsn1050 }
+    - { start: "2027-01-27T19:30-05:00", at: Detroit Red Wings, station: sn590 }
+    - { start: "2027-01-30T19:00-05:00", at: Boston Bruins, station: sn590 }
+    - { start: "2027-02-08T19:30-05:00", vs: Columbus Blue Jackets, station: tsn1050 }
+    - { start: "2027-02-10T19:30-05:00", vs: Boston Bruins, station: sn590 }
+    - { start: "2027-02-13T19:00-05:00", at: Ottawa Senators, station: tsn1050 }
+    - { start: "2027-02-16T19:00-05:00", vs: Carolina Hurricanes, station: sn590 }
+    - { start: "2027-02-18T20:00-05:00", at: Nashville Predators, station: sn590 }
+    - { start: "2027-02-20T19:00-05:00", at: Tampa Bay Lightning, station: tsn1050 }
+    - { start: "2027-02-23T19:00-05:00", vs: Detroit Red Wings, station: sn590 }
+    - { start: "2027-02-25T19:00-05:00", at: Pittsburgh Penguins, station: sn590 }
+    - { start: "2027-02-27T19:00-05:00", at: Buffalo Sabres, station: tsn1050 }
+    - { start: "2027-03-01T19:00-05:00", vs: Detroit Red Wings, station: tsn1050 }
+    - { start: "2027-03-03T18:30-05:00", vs: Seattle Kraken, station: sn590 }
+    - { start: "2027-03-05T19:00-05:00", at: Carolina Hurricanes, station: tsn1050 }
+    - { start: "2027-03-06T19:00-05:00", at: Florida Panthers, station: sn590 }
+    - { start: "2027-03-08T19:30-05:00", vs: Dallas Stars, station: tsn1050 }
+    - { start: "2027-03-11T19:00-05:00", at: Winnipeg Jets, station: sn590 }
+    - { start: "2027-03-13T19:00-05:00", vs: Vancouver Canucks, station: sn590 }
+    - { start: "2027-03-15T19:30-04:00", vs: Florida Panthers, station: tsn1050 }
+    - { start: "2027-03-17T19:30-04:00", vs: Tampa Bay Lightning, station: tsn1050 }
+    - { start: "2027-03-18T19:00-04:00", at: New York Rangers, station: sn590 }
+    - { start: "2027-03-20T19:00-04:00", at: New Jersey Devils, station: tsn1050 }
+    - { start: "2027-03-22T19:30-04:00", at: Montreal Canadiens, station: tsn1050 }
+    - { start: "2027-03-25T19:00-04:00", at: Buffalo Sabres, station: tsn1050 }
+    - { start: "2027-03-27T19:00-04:00", vs: Ottawa Senators, station: sn590 }
+    - { start: "2027-03-28T19:00-04:00", vs: Washington Capitals, station: tsn1050 }
+    - { start: "2027-03-30T19:00-04:00", at: Tampa Bay Lightning, station: sn590 }
+    - { start: "2027-04-01T19:00-04:00", at: Florida Panthers, station: tsn1050 }
+    - { start: "2027-04-03T19:00-04:00", vs: Buffalo Sabres, station: sn590 }
+    - { start: "2027-04-05T19:00-04:00", vs: Boston Bruins, station: tsn1050 }
+    - { start: "2027-04-10T19:00-04:00", at: New York Rangers, station: tsn1050 }
