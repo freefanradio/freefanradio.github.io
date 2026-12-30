@@ -1,9 +1,11 @@
 ---
 layout: page
 title: "Hockey Radio"
-description: "Stream Canadian hockey radio stations covering NHL, junior hockey, and more across Canada"
+description: "Listen to NHL games live on the radio from anywhere in Canada, and to Team Canada at the World Juniors. Free, no sign-up."
 permalink: /hockey/
 ---
+
+{% include world-juniors.html %}
 
 ## NHL Team Radio
 

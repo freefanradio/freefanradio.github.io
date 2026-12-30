@@ -1,0 +1,23 @@
+{%- comment -%}
+World Juniors on the radio, at the top of /hockey/. Disappears at the first publish after the final (Jan 5, 2027).
+Next year: update the games, the stations and the two dates.
+{%- endcomment -%}
+{%- assign today = site.time | date: "%Y%m%d" | plus: 0 -%}
+{%- if today <= 20270105 %}
+<section class="section" id="world-juniors">
+    <h2>World Juniors 2027 on the radio</h2>
+    <p>{% if today <= 20261231 %}<strong>Canada vs. Czechia: Thursday, December 31, 6 pm ET.</strong> Then quarterfinals January 2, semifinals January 4{% elsif today <= 20270102 %}<strong>Quarterfinals: Saturday, January 2.</strong> Then semifinals January 4{% elsif today <= 20270104 %}<strong>Semifinals: Monday, January 4.</strong> Then{% endif %}{% if today <= 20270102 %} and the{% elsif today <= 20270104 %} the{% endif %}{% if today <= 20270104 %} gold medal game January 5.{% else %}<strong>Gold medal game: tonight, January 5.</strong>{% endif %}</p>
+    <ul class="row-list">
+        {%- assign wj = "cjme980,ckom650,tsn1050" | split: "," -%}
+        {%- for id in wj -%}{%- assign s = site.stations | where: "station_id", id | first %}
+        <li>
+            <a class="row-main" href="{{ s.url | relative_url }}"><span class="row-title">{{ s.title }}</span><span class="row-sub">Team Canada games</span></a>
+            <button type="button" class="play-circle play-station-btn" data-station-id="{{ id }}" aria-label="Play {{ s.title }}">
+                <svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
+                <svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+            </button>
+        </li>
+        {%- endfor %}
+    </ul>
+</section>
+{%- endif %}
