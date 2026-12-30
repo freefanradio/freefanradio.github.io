@@ -11,6 +11,8 @@
  *   ffr_my_teams                  ["team-slug", ...]      old followed teams, read once to seed favorites
  *   ffr_last                      { id, team }            last station, for one-tap resume
  *   ffr_no_stats                  1                       "Don't count my visits" (Info page), read in default.html
+ *   ffr_install_done              1                       iPhone: "Already installed", hides the Install button
+ *   ffr_app_opened                1                       the installed app was opened once (counted in GA)
  *   ffr_listens                   { key: {...} }          listens in progress, see "Listening time"
  */
 (function () {
@@ -658,6 +660,76 @@
         }
     };
 
+    // Opened from its icon, not in a browser tab
+    const isInstalledApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+    // ---------- Install button ----------
+    // Android: the browser says when the app can be installed (beforeinstallprompt), and the button opens its window.
+    // iPhone and iPad: no such thing, the button shows the steps. Browsers inside other apps often can't install: no button.
+    const installer = {
+        prompt: null, // Android's install window, usable once
+        android: /Android/i.test(navigator.userAgent),
+        ios: /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+        inOtherApp: /FBAN|FBAV|FB_IAB|Instagram|Threads|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Pinterest|Twitter|Line\/|GSA\//i.test(navigator.userAgent),
+        sheet: null,
+
+        init() {
+            this.sheet = $('#installSheet');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                if (!this.android) return; // computers keep their own install icon
+                e.preventDefault(); // no banner: our button waits quietly
+                this.prompt = e;
+                this.render();
+            });
+            window.addEventListener('appinstalled', () => {
+                this.prompt = null;
+                this.render();
+                track('app_install', {});
+            });
+            if (isInstalledApp() && !store.get('ffr_app_opened', null)) {
+                store.set('ffr_app_opened', 1);
+                track('app_first_open', { platform: this.platform() });
+            }
+            this.render();
+        },
+
+        platform() { return this.ios ? 'ios' : (this.android ? 'android' : 'other'); },
+        render() {
+            const show = !isInstalledApp() && !this.inOtherApp && (!!this.prompt || (this.ios && !store.get('ffr_install_done', null)));
+            $$('[data-install]').forEach(b => { b.hidden = !show; });
+        },
+
+        async tap() {
+            track('install_tap', { platform: this.platform() });
+            if (!this.prompt) { this.open(); return; }
+            const e = this.prompt;
+            this.prompt = null;
+            try {
+                await e.prompt();
+                await e.userChoice;
+            } catch (err) { /* already used */ }
+            this.render(); // said no: back when the browser offers it again
+        },
+
+        isOpen() { return !!this.sheet && !this.sheet.hidden; },
+        open() {
+            if (!this.sheet) return;
+            this.sheet.hidden = false;
+            $('[data-install-close]', this.sheet).focus();
+        },
+        close() {
+            if (!this.isOpen()) return;
+            this.sheet.hidden = true;
+            const b = $('[data-install]');
+            if (b && !b.hidden) b.focus();
+        },
+        done() {
+            store.set('ffr_install_done', 1);
+            this.render();
+            this.close();
+        }
+    };
+
     // ---------- Resume screen ----------
     // Shown when the installed app opens on the home page, or from the
     // "Resume last station" shortcut (/?resume=1). Phones need one tap before
@@ -668,10 +740,9 @@
             if (!player.stationId || player.status === 'live') return false;
             const params = new URLSearchParams(location.search);
             if (params.get('resume') === '1') return true;
-            const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
             let shown = false;
             try { shown = sessionStorage.getItem('ffr_resume_shown') === '1'; } catch (e) { /* ignore */ }
-            return standalone && !shown && location.pathname === '/';
+            return isInstalledApp() && !shown && location.pathname === '/';
         },
         show() {
             if (!this.el) return;
@@ -959,7 +1030,7 @@
 
         idle() {
             return !player.wanted && player.status !== 'live' && player.status !== 'loading' &&
-                !fullPlayer.isOpen() && !(resumeScreen.el && !resumeScreen.el.hidden);
+                !fullPlayer.isOpen() && !installer.isOpen() && !(resumeScreen.el && !resumeScreen.el.hidden);
         },
         // Something on the page would be lost: a search, a filter, an open list
         inUse() {
@@ -1062,6 +1133,9 @@
         if (e.target.closest('[data-resume-dismiss]')) { resumeScreen.hide(); return; }
 
         if (e.target.closest('[data-stats-toggle]')) { toggleStats(); return; }
+        if (e.target.closest('[data-install]')) { installer.tap(); return; }
+        if (e.target.closest('[data-install-done]')) { installer.done(); return; }
+        if (e.target.closest('[data-install-close]') || e.target === installer.sheet) { installer.close(); return; }
         const leagueBtn = e.target.closest('[data-league-filter]');
         if (leagueBtn) { search.league = leagueBtn.dataset.leagueFilter; applyTeamSearch(); return; }
         const langBtn = e.target.closest('[data-lang-filter]');
@@ -1081,6 +1155,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && installer.isOpen()) { installer.close(); return; }
         if (e.key === 'Escape' && resumeScreen.el && !resumeScreen.el.hidden) { resumeScreen.hide(); return; }
         if (e.key === 'Escape' && fullPlayer.isOpen()) { fullPlayer.close(); return; }
         if (e.code === 'Space' && player.stationId && !e.target.closest('input, textarea, select, button, a, [contenteditable]')) {
@@ -1121,6 +1196,7 @@
             history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
         }
 
+        installer.init();
         updater.init();
 
         if ('serviceWorker' in navigator) {

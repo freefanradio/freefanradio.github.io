@@ -89,6 +89,38 @@ code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
 }
 .icon-btn:hover { background: var(--surface-3); color: var(--text); }
 
+/* Install button (phones). Not red: red means live */
+.install-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; flex-shrink: 0;
+    border: 0; border-radius: 22px; background: transparent; box-shadow: inset 0 0 0 2px var(--line-strong);
+    color: var(--text); font-size: 15px; font-weight: 600;
+}
+.install-btn[hidden] { display: none; }
+.install-btn:hover { background: var(--surface-2); }
+/* Narrow phones: stay on screen even before the title font has loaded */
+@media (max-width: 379px) {
+    .install-btn { padding: 0 14px; }
+    .install-btn svg { display: none; }
+    .brand { min-width: 0; }
+    .brand-name { min-width: 0; overflow: hidden; white-space: nowrap; }
+}
+.install-sheet { position: fixed; inset: 0; z-index: 115; background: rgba(0, 0, 0, 0.65); display: flex; align-items: flex-end; justify-content: center; }
+.install-sheet[hidden] { display: none; }
+.install-panel {
+    width: 100%; max-width: 520px; max-height: 100%; overflow-y: auto; background: var(--surface);
+    border-radius: 24px 24px 0 0; padding: 24px 20px calc(16px + var(--safe-b));
+}
+.install-panel h2 { margin: 0 0 4px; font-size: 28px; color: var(--text); }
+.install-steps { list-style: none; counter-reset: step; margin: 20px 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.install-steps li { counter-increment: step; display: flex; gap: 14px; margin: 0; font-size: 17px; }
+.install-steps li::before {
+    content: counter(step); flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-3);
+    font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center;
+}
+.install-steps li > span { padding-top: 2px; }
+.install-steps svg { vertical-align: -4px; }
+.install-done { display: block; width: 100%; min-height: 48px; margin-top: 8px; border: 0; background: none; color: var(--text-2); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- Main ---------- */
 .main-content { max-width: 960px; margin: 0 auto; padding: 20px 16px 8px; transition: opacity 0.15s ease; }
 .spa-loading .main-content { opacity: 0.6; }

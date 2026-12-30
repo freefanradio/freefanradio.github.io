@@ -30,7 +30,7 @@ Your browser automatically remembers your last 8 played radio stations for quick
 ### Privacy
 
 We respect your privacy. The only data we collect is:
-- Basic website analytics (page views, device types, which stations are played or starred and for how long, playback errors, and searches that find nothing)
+- Basic website analytics (page views, device types, which stations are played or starred and for how long, playback errors, searches that find nothing, and app installs)
 - Your recent radio stations (stored locally on your device only)
 
 Prefer not to be counted? This turns the analytics off in this browser or app only:

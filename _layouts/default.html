@@ -69,6 +69,10 @@
                     {% endfor %}
                 </ul>
             </nav>
+            <!-- Phones only, shown by main.js when this browser can install the app (see "Install button") -->
+            <button type="button" class="install-btn" data-install aria-label="Install the FreeFanRadio app" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Install
+            </button>
         </div>
     </header>
 
@@ -159,6 +163,21 @@
                 <div class="fp-next-list" data-resume-more></div>
             </div>
             <button type="button" class="btn btn-outline btn-block" data-resume-dismiss>Go to the full app</button>
+        </div>
+    </div>
+
+    <!-- iPhone: Apple has no install window a site can open, so the Install button shows the steps -->
+    <div class="install-sheet" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
+        <div class="install-panel">
+            <h2 id="installTitle">Install FreeFanRadio</h2>
+            <p class="muted">Free, no App Store. It opens like any other app.</p>
+            <ol class="install-steps">
+                <li><span>Tap <strong>Share</strong> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> in your browser. <span class="muted">Don't see it? Tap <strong>•••</strong> first.</span></span></li>
+                <li><span>Scroll down and tap <strong>Add to Home Screen</strong> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span></li>
+                <li><span>Tap <strong>Add</strong>.</span></li>
+            </ol>
+            <button type="button" class="btn btn-block" data-install-close>Close</button>
+            <button type="button" class="install-done" data-install-done>Already installed? Hide this button</button>
         </div>
     </div>
 
