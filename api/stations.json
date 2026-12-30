@@ -6,9 +6,9 @@ permalink: /api/stations.json
 {
   "updated": {{ site.time | date_to_xmlschema | jsonify }},
   "stations": [
-{%- assign list = site.stations | where_exp: "s", "s.hidden != true" -%}
+{%- assign list = site.stations | where_exp: "s", "s.hidden != true or s.down" -%}
 {%- for s in list %}
-    {"id": {{ s.station_id | jsonify }}, "name": {{ s.title | jsonify }}, "frequency": {{ s.frequency | jsonify }}, "location": {{ s.location | jsonify }}, "stream": {{ s.stream_url | jsonify }}, "page": {{ s.url | absolute_url | jsonify }}}{% unless forloop.last %},{% endunless %}
+    {"id": {{ s.station_id | jsonify }}, "name": {{ s.title | jsonify }}, "frequency": {{ s.frequency | jsonify }}, "location": {{ s.location | jsonify }}, "stream": {{ s.stream_url | jsonify }}, "page": {{ s.url | absolute_url | jsonify }}{% if s.down %}, "down": {{ s.down | jsonify }}{% endif %}}{% unless forloop.last %},{% endunless %}
 {%- endfor %}
   ],
   "teams": [
@@ -17,8 +17,10 @@ permalink: /api/stations.json
     {%- assign fr = "" | split: "" -%}
     {%- for s in t.stations -%}{%- if s.id -%}{%- assign ids = ids | push: s.id -%}{%- if s.lang == "fr" -%}{%- assign fr = fr | push: s.id -%}{%- endif -%}{%- endif -%}{%- endfor %}
     {%- assign blocked = "" | split: "" -%}
+    {%- assign heard = "" | split: "" -%}
+    {%- for s in t.stations -%}{%- if s.id and s.heard -%}{%- assign heard = heard | push: s.id -%}{%- endif -%}{%- endfor %}
     {%- for s in t.blocked_stations -%}{%- if s.id -%}{%- assign blocked = blocked | push: s.id -%}{%- endif -%}{%- endfor %}
-    {"slug": {{ t.slug | jsonify }}, "name": {{ t.name | jsonify }}, "league": {{ t.league | jsonify }}, "city": {{ t.city | jsonify }}, "abbr": {{ t.abbr | jsonify }}, "espn_id": {{ t.espn_id | jsonify }}, "tsdb": {{ t.tsdb | jsonify }}, "aka": {{ t.aka | jsonify }}, "stations": {{ ids | jsonify }}, "fr": {{ fr | jsonify }}, "blocked": {{ blocked | jsonify }}, "page": {{ '/teams/' | append: t.slug | append: '/' | absolute_url | jsonify }}}{% unless forloop.last %},{% endunless %}
+    {"slug": {{ t.slug | jsonify }}, "name": {{ t.name | jsonify }}, "league": {{ t.league | jsonify }}, "city": {{ t.city | jsonify }}, "abbr": {{ t.abbr | jsonify }}, "espn_id": {{ t.espn_id | jsonify }}, "tsdb": {{ t.tsdb | jsonify }}, "aka": {{ t.aka | jsonify }}, "stations": {{ ids | jsonify }}, "fr": {{ fr | jsonify }}, "heard": {{ heard | jsonify }}, "blocked": {{ blocked | jsonify }}, "page": {{ '/teams/' | append: t.slug | append: '/' | absolute_url | jsonify }}}{% unless forloop.last %},{% endunless %}
 {%- endfor %}
   ]
 }

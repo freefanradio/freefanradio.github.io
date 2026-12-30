@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Status page for the FreeFanRadio Pi checker: http://<pi-address>:8080/
 
-Shows the last round, your site's stations and the candidate streams, each with
-its last transcript and a 30-second clip you can play to judge it yourself.
-Read-only: it only reads data/checks.db and data/clips/.
+Shows the changes the Pi made (or would make, during the trial) with an Undo button, the questions waiting
+for an answer, the last round, your site's stations and the candidate streams, each with its last transcript
+and a 30-second clip you can play to judge it yourself.
 """
 import html
 import json
@@ -12,9 +12,10 @@ import re
 import sqlite3
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
-from checker import load_config
+import updates
+from checker import load_config, open_db
 
 CFG = load_config()
 COLORS = {"GAME": "#2E9E5B", "MAYBE": "#C98A12", "BLOCKED": "#D52B1E", "OTHER": "#55575E", "SILENT": "#55575E",
@@ -64,6 +65,60 @@ def row_html(c, r):
 <ul class="h">{history}</ul></div></details>"""
 
 
+TYPE = {"add": ("ADDED", "#2E9E5B"), "back": ("BACK", "#2E9E5B"), "up": ("BACK", "#2E9E5B"), "heard": ("VALID", "#2E9E5B"),
+        "blocked": ("BLOCKED", "#D52B1E"), "off": ("REMOVED", "#8A2A22"), "down": ("HIDDEN", "#8A2A22"), "ask": ("?", "#C98A12")}
+STATUS = {"trial": "trial, not published", "queued": "waiting to be published", "published": "published",
+          "undone": "undone", "kept": "you kept it"}
+
+
+def button(action, label, cid="", cls=""):
+    return (f'<form method="post" action="/{action}"><input type="hidden" name="id" value="{cid}">'
+            f'<button class="{cls}">{label}</button></form>')
+
+
+def heard_text(c, ch):
+    r = c.execute("SELECT ts, game, text, verdict FROM checks WHERE slug=? AND station=? AND ts<=? ORDER BY id DESC LIMIT 1",
+                  (ch["slug"], ch["station"], ch["ts"])).fetchone() if ch["slug"] else None
+    if not r:            # a new station has another name before it is added ("KAKS 99.5 FM")
+        r = c.execute("SELECT ts, game, text, verdict FROM checks WHERE slug=? AND station LIKE ? AND verdict='GAME' AND ts<=? "
+                      "ORDER BY id DESC LIMIT 1", (ch["slug"], (ch["station"] or "?").split()[0] + "%", ch["ts"])).fetchone()
+    return f'<p class="ev">{html.escape(r["game"] or "")}: “{html.escape((r["text"] or r["verdict"] or "")[:260])}”</p>' if r else ""
+
+
+def changes_html(c, message=""):
+    m = updates.mode(c)
+    out = [f'<p class="ev">{html.escape(message)}</p>'] if message else []
+    connected = bool(updates.token(CFG))
+    if m == "trial":
+        n = c.execute("SELECT COUNT(*) FROM changes WHERE status='trial'").fetchone()[0]
+        out.append(f'<p><b>Trial.</b> Nothing is published. Undo what you disagree with, then turn on automatic updates: '
+                   f'the {n} change(s) left below go on the site.</p>' +
+                   (button("live", "Turn on automatic updates", cls="go") if connected else
+                    '<p class="m">To turn it on, first connect the Pi to GitHub (see the README).</p>'))
+    elif m == "live":
+        out.append('<p><b>Automatic updates are on.</b></p>' + button("pause", "Pause"))
+    else:
+        out.append('<p><b>Paused.</b> The checks go on, nothing changes on the site.</p>' + button("live", "Turn on again", cls="go"))
+    fails = int(updates.setting(c, "publish_failures", 0))
+    if fails:
+        out.append(f'<p class="ev bad">Publishing to GitHub failed {fails} time(s). The Pi keeps trying.</p>')
+    for ch in c.execute("SELECT * FROM changes WHERE status='asked' ORDER BY id"):
+        out.append(f'<div class="row"><span class="b" style="background:#C98A12">QUESTION</span>'
+                   f'{html.escape(updates.describe(ch))}{heard_text(c, ch)}'
+                   f'<div class="act">{button("keep", "Keep it", ch["id"])}{button("remove", "Remove it", ch["id"])}</div></div>')
+    rows = c.execute("SELECT * FROM changes WHERE status!='asked' AND type!='ask' ORDER BY id DESC LIMIT 60").fetchall()
+    for ch in rows:
+        label, color = TYPE[ch["type"]]
+        act = button("undo", "Undo", ch["id"]) if ch["status"] in updates.ACTIVE else ""
+        out.append(f'<div class="row{" off" if ch["status"] == "undone" else ""}"><div class="line"><div>'
+                   f'<span class="b" style="background:{color}">{label}</span>{html.escape(updates.describe(ch))}'
+                   f'<br><span class="m">{ago(ch["ts"])} · {STATUS.get(ch["status"], "")}</span></div>{act}</div>'
+                   f'{heard_text(c, ch)}</div>')
+    if not rows:
+        out.append('<p class="m">No change yet. A station needs two checks before the Pi decides.</p>')
+    return "".join(out)
+
+
 def page(query):
     show = (query.get("v") or [""])[0].upper()
     with db() as c:
@@ -79,6 +134,7 @@ def page(query):
                           "last_ts DESC", args).fetchall()
         counts = dict(c.execute("SELECT best, COUNT(*) FROM stations WHERE kind='candidate' GROUP BY best").fetchall())
         live = json.loads(last["live"]) if last and last["live"] else []
+        changes = changes_html(c, (query.get("msg") or [""])[0][:200])
         site_html = "".join(row_html(c, r) for r in site) or '<p class="m">No site station checked yet.</p>'
         cand_html = "".join(row_html(c, r) for r in cands[:300]) or '<p class="m">Nothing here yet.</p>'
     chips = "".join(
@@ -98,10 +154,14 @@ font-weight:700;letter-spacing:.5px;padding:3px 6px;border-radius:5px;margin-rig
 .st{{font-weight:600;margin-right:8px}} .body{{margin-top:10px}} audio{{width:100%;margin:6px 0}}
 .ev{{background:#16301F;border-radius:8px;padding:8px;font-size:14px}} .h{{padding-left:18px;font-size:14px}} .h li{{margin:6px 0}}
 .chip{{display:inline-block;padding:6px 12px;border-radius:16px;background:#2A2B31;text-decoration:none;margin:0 6px 6px 0;font-size:14px}}
+form{{display:inline}} button{{font:600 14px Inter,system-ui,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:20px;
+background:#2A2B31;color:#F5F5F2;cursor:pointer}} button.go{{background:#F5F5F2;color:#111214}} .line{{display:flex;gap:12px;
+justify-content:space-between;align-items:center}} .act{{display:flex;gap:8px;margin-top:8px}} .off{{opacity:.5}} .bad{{background:#3A1614}}
 .chip.on{{background:#F5F5F2;color:#111214}} ul.live{{margin:4px 0;padding-left:18px}}
 </style></head><body><main>
 <h1>FreeFanRadio Pi checker</h1><p class="m">{run} The page refreshes every 2 minutes.</p>
 <ul class="live">{live_html}</ul>
+<h2>Changes to the site</h2>{changes}
 <h2>Your site's stations</h2>{site_html}
 <h2>Candidate streams from free-sportsradio.com</h2>
 <p><a class="chip{' on' if not show else ''}" href="/">All</a>{chips}</p>{cand_html}
@@ -136,6 +196,34 @@ class Handler(BaseHTTPRequestHandler):
                 body = b"<p>No data yet: the first round has not run.</p>"
             return self.send(200, body, "text/html; charset=utf-8")
         self.send(404, b"not found", "text/plain")
+
+    def do_POST(self):
+        # Only the page itself may press its buttons, not another website open in the same browser
+        origin = self.headers.get("Origin") or self.headers.get("Referer") or ""
+        if urlsplit(origin).netloc != self.headers.get("Host"):
+            return self.send(403, b"refused", "text/plain")
+        size = min(int(self.headers.get("Content-Length") or 0), 2000)
+        form = parse_qs(self.rfile.read(size).decode("utf-8", "ignore"))
+        cid = (form.get("id") or [""])[0]
+        cid = int(cid) if cid.isdigit() else 0
+        c, msg, act = open_db(CFG), "", urlsplit(self.path).path.strip("/")
+        try:
+            if act == "undo":
+                updates.undo(c, cid)
+            elif act in ("keep", "remove"):
+                updates.answer(c, cid, act == "keep")
+            elif act == "pause":
+                updates.set_setting(c, "mode", "paused")
+            elif act == "live":
+                msg = updates.go_live(CFG, c) or "Automatic updates are on. The site is updated at the next round, within 10 minutes."
+            else:
+                return self.send(404, b"not found", "text/plain")
+        finally:
+            c.close()
+        self.send_response(303)
+        self.send_header("Location", "/" + ("?" + urlencode({"msg": msg}) if msg else ""))
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def log_message(self, *a):
         pass

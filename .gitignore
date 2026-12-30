@@ -19,3 +19,6 @@ Gemfile.lock
 
 # Files saved by the Claude app
 Claude outputs/
+
+# Station updates from the Pi checker, copied here during the build (see _plugins/pi_updates.rb)
+.pi_updates.json

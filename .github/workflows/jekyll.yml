@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+  repository_dispatch:        # sent by the Raspberry Pi checker after it changes its list of stations
+    types: [ pi-update ]
 
 permissions:
   contents: read
@@ -22,7 +24,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        
+
+      # Station changes found by the Raspberry Pi checker (see _plugins/pi_updates.rb). Optional: the site
+      # builds without them.
+      - name: Get the Pi checker's station updates
+        continue-on-error: true
+        run: |
+          if git fetch --depth=1 origin pi-data && git show FETCH_HEAD:pi_updates.json > .pi_updates.json; then
+            head -c 2000 .pi_updates.json
+          else
+            rm -f .pi_updates.json
+            echo "No Pi updates"
+          fi
+
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:

@@ -14,16 +14,20 @@ Verdicts: GAME (play-by-play heard and a team named), MAYBE (sounds like the
 sport, no team named: listen to the clip), BLOCKED (geo-block message, or HTTP
 403/451), OTHER (other programming), SILENT, DOWN (no audio / server error).
 
+What to do with the results (add a station, stop offering a blocked one...) is decided in updates.py.
+
 Usage:
   checker.py run                 one round (systemd timer runs this every 10 min)
   checker.py test URL [--league NHL] [--teams "Bruins,Rangers"]
   checker.py status              print the station table
   checker.py warmup              download the speech model
   checker.py notify-test         send a test phone notification
+  checker.py setup-github        connect the Pi to GitHub (asks for the access key, saves it on the Pi)
 """
 import argparse
 import csv
 import fcntl
+import getpass
 import json
 import os
 import re
@@ -40,6 +44,8 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 import yaml
+
+import updates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = "Mozilla/5.0 (X11; Linux aarch64) FreeFanRadio-PiChecker/1.0"
@@ -61,7 +67,13 @@ DEFAULTS = {
     "capture_workers": 3,
     "max_tries": 4,                  # per candidate, then it rests ...
     "retry_after_days": 30,          # ... for this long
-    "site_recheck_minutes": 45,      # a site station is checked at most this often per game
+    "site_recheck_minutes": 45,      # a validated site station is checked at most this often per game
+    "retry_minutes": 15,             # sooner when the last check was unclear (often an ad)
+    "candidate_unknown_teams": False,  # also test streams for teams that aren't on the site
+    "auto": {"max_changes_per_day": 5, "down_days": 3, "ask_after_games": 5, "enough_stations": 4,
+             "publish_every_minutes": 20},
+    "github": {"api": "https://api.github.com", "repo": "freefanradio/freefanradio.github.io",
+               "branch": "pi-data", "file": "pi_updates.json"},
     "keep_clips": True,
     "ntfy": {"server": "https://ntfy.sh", "topic": "", "click_url": ""},
     "web": {"port": 8080},
@@ -112,6 +124,7 @@ def open_db(cfg):
         id INTEGER PRIMARY KEY, ts TEXT, live TEXT, jobs INTEGER, checked INTEGER, secs REAL, note TEXT);
     CREATE INDEX IF NOT EXISTS checks_key ON checks(key, ts);
     """)
+    updates.migrate(db)
     return db
 
 
@@ -158,9 +171,42 @@ def team_words(*names):
             if len(part) >= 3:
                 words.add(part.lower())
                 last = part.split()[-1]
-                if len(last) >= 4:
+                if len(last) >= 4 and last.lower() not in GENERIC:
                     words.add(last.lower())
     return sorted(words)
+
+
+# Words that never identify a team alone, and words that make a different team of the one next to them:
+# "Iowa State" isn't Iowa, "South Carolina" isn't Carolina
+GENERIC = {"state", "tech", "university", "college", "city", "united", "basketball", "football", "hockey", "radio",
+           "bay", "north", "south", "east", "west", "central", "the", "new", "saint", "green", "golden"}
+AFTER = {"state", "tech", "a&m", "southern", "central", "international"}
+BEFORE = {"north", "northern", "south", "southern", "east", "eastern", "west", "western", "central", "middle"}
+
+
+def named_in(text, words):
+    """The team words really used for that team in the text."""
+    t, found = text.lower(), []
+    for w in words:
+        if w in GENERIC:
+            continue
+        for m in re.finditer(rf"(?<![\w&]){re.escape(w)}(?![\w&])", t):
+            after = re.match(r"[\s,]*([\w&]+)", t[m.end():])
+            before = re.search(r"([\w&]+)\s*$", t[:m.start()])
+            a, b = after and after.group(1), before and before.group(1)
+            if a in AFTER and f"{w} {a}" not in words:
+                continue
+            if b in BEFORE and f"{b} {w}" not in words:
+                continue
+            found.append(w)
+            break
+    return found
+
+
+def two_sides(own, opp):
+    """Words for the team and for its opponent, without the ones they share."""
+    a, b = set(own), set(opp)
+    return sorted(a - b), sorted(b - a)
 
 
 def espn_live_games(league):
@@ -190,17 +236,13 @@ def site_jobs(cfg, log):
     api = get_json(cfg["site_api"])
     if not api:
         log("site API unreachable")
-        return [], (set(), set())
-    stations = {s["id"]: s for s in api.get("stations", []) if s.get("stream")}
-    # A candidate is the same station as one on the site if its address or its call letters match
-    site_urls = ({strip_url(s["stream"]) for s in stations.values()},
-                 {c for c in (call_sign(s.get("name")) for s in stations.values()) if c})
+        return [], None
     if not cfg["check_site_stations"]:
-        return [], site_urls
-    teams = [t for t in api.get("teams", []) if t.get("stations") and t.get("league") in ESPN_PATH]
-    leagues = sorted({t["league"] for t in teams})
+        return [], api
+    stations = {s["id"]: s for s in api.get("stations", []) if s.get("stream")}
+    teams = [t for t in api.get("teams", []) if t.get("league") in ESPN_PATH and (t.get("stations") or t.get("blocked"))]
     jobs = []
-    for league in leagues:
+    for league in sorted({t["league"] for t in teams}):
         for g in espn_live_games(league):
             for t in teams:
                 if t["league"] != league:
@@ -212,22 +254,27 @@ def site_jobs(cfg, log):
                 if g["break"]:
                     log(f"break: {g['label']} ({g['status']})")
                     break
-                names = [n for s in g["sides"] for n in s["names"]] + (t.get("aka") or [])
-                for sid in t["stations"]:
+                other = next(s for s in g["sides"] if s is not side)
+                own, opp = two_sides(team_words(*side["names"], *(t.get("aka") or [])), team_words(*other["names"]))
+                for sid in list(t.get("stations") or []) + list(t.get("blocked") or []):
                     s = stations.get(sid)
                     if not s:
                         continue
+                    role = "down" if s.get("down") else "blocked" if sid in (t.get("blocked") or []) else "offered"
                     jobs.append({"kind": "site", "league": league, "team": t["name"], "station": s["name"],
-                                 "station_id": sid, "url": s["stream"], "game": f"{g['label']} {g['status']}",
-                                 "game_label": g["label"], "words": team_words(*names),
-                                 "lang": "fr" if sid in (t.get("fr") or []) else "en"})
-    return jobs, site_urls
+                                 "station_id": sid, "slug": t["slug"], "role": role, "url": s["stream"],
+                                 "protected": bool(updates.CANADA.search(s.get("location") or "")),
+                                 "heard": sid in t["heard"] if "heard" in t else None,
+                                 "game": f"{g['label']} {g['status']}", "game_label": g["label"],
+                                 "own": own, "opp": opp, "lang": "fr" if sid in (t.get("fr") or []) else "en"})
+    return jobs, api
 
 
-def candidate_jobs(cfg, site_urls, log):
-    if not cfg["check_candidates"]:
+def candidate_jobs(cfg, api, log):
+    if not cfg["check_candidates"] or not api:
         return []
     base = cfg["fsr_base"].rstrip("/")
+    stations = [s for s in api.get("stations", []) if s.get("stream")]
     jobs = []
     for l in cfg["fsr_leagues"]:
         j = get_json(f"{base}/api/scores/{l}?scorePage=2")
@@ -242,17 +289,37 @@ def candidate_jobs(cfg, site_urls, log):
                 if BREAK.search(status):
                     log(f"break: {label} ({status})")
                     continue
+                sides = re.split(r" at | vs\.? ", label)
                 for s in e.get("playableStations") or []:
-                    ref = s.get("streamReference") or ""
+                    ref, who = s.get("streamReference") or "", s.get("identity") or ""
                     if not ref:
                         continue
                     url = urljoin(base + "/", ref)
-                    if strip_url(url) in site_urls[0] or call_sign(s.get("name")) in site_urls[1]:
+                    if "/api/streams/" in url:      # an http stream: the site's player can't use it
                         continue
-                    jobs.append({"kind": "candidate", "league": l.upper(), "team": s.get("identity") or "",
+                    team = updates.resolve_team(api.get("teams", []), l.upper(), who)
+                    if not team and not cfg["candidate_unknown_teams"]:
+                        continue
+                    same = updates.match_station(stations, s.get("name"), url, call_sign, strip_url)
+                    if team:
+                        linked = list(team.get("stations") or []) + list(team.get("blocked") or [])
+                        # The same station can have another name here ("CJCL 590 AM" is Sportsnet 590)
+                        freq = updates.freq_of(s.get("name"))
+                        here = [x for x in stations if x["id"] in linked]
+                        if (same and same["id"] in linked) or \
+                                (freq and any(updates.freq_of(x.get("frequency") or "") == freq for x in here)):
+                            continue
+                        if len([x for x in team.get("heard") or [] if x in (team.get("stations") or [])]) \
+                                >= cfg["auto"]["enough_stations"]:
+                            continue
+                    other = next((x for x in sides if updates.norm(x) != updates.norm(who)), "")
+                    own, opp = two_sides(team_words(who, *((team or {}).get("aka") or [])), team_words(other))
+                    jobs.append({"kind": "candidate", "league": l.upper(), "team": team["name"] if team else who,
                                  "station": s.get("name") or "", "desc": s.get("description") or "", "url": url,
-                                 "game": f"{label} {status}".strip(), "game_label": label,
-                                 "words": team_words(label, s.get("identity")), "lang": "en"})
+                                 "slug": team["slug"] if team else "", "station_id": same["id"] if same else "",
+                                 "site_station": same, "role": "candidate", "protected": False,
+                                 "game": f"{label} {status}".strip(), "game_label": label, "own": own, "opp": opp,
+                                 "lang": "en"})
     return jobs
 
 
@@ -261,30 +328,47 @@ def job_key(j):
 
 
 def select_jobs(cfg, db, jobs):
-    picked, seen_urls = [], set()
+    picked, seen_urls = [], {}
     now = datetime.now(timezone.utc)
     for j in jobs:
         j["key"] = job_key(j)
         row = db.execute("SELECT * FROM stations WHERE key=?", (j["key"],)).fetchone()
         j["tries"] = row["tries"] if row else 0
         last = parse_iso(row["last_ts"]) if row else None
+        same_game = row and last and row["last_game"] == j["game_label"] and now - last < timedelta(hours=8)
+        waiting = updates.pending(updates.rows_for(db, j["key"]))
         if j["kind"] == "candidate" and row:
-            if row["best"] == "GAME":
+            done = updates.last_change(db, j["slug"], j["station_id"]) if j["station_id"] else \
+                db.execute("SELECT * FROM changes WHERE slug=? AND type='add' AND json_extract(data,'$.stream') IS NOT NULL "
+                           "AND station_id LIKE ? ORDER BY id DESC LIMIT 1",
+                           (j["slug"], (call_sign(j["station"]) or "?").lower() + "%")).fetchone()
+            if done and done["type"] == "add":
                 continue
-            if row["tries"] >= cfg["max_tries"]:
+            if row["tries"] >= cfg["max_tries"] and not waiting:
                 if last and now - last < timedelta(days=cfg["retry_after_days"]):
                     continue
                 db.execute("UPDATE stations SET tries=0 WHERE key=?", (j["key"],))
                 j["tries"] = 0
-        if j["kind"] == "site" and row and last and row["last_game"] == j["game_label"] \
-                and now - last < timedelta(minutes=cfg["site_recheck_minutes"]):
+        # How long to wait before listening to the same station again during the same game
+        if same_game:
+            wait = 8 if waiting else cfg["site_recheck_minutes"]
+            if not waiting and j["role"] == "offered" and j.get("heard") is not True and row["verdict"] != "GAME":
+                wait = cfg["retry_minutes"]
+            if now - last < timedelta(minutes=wait):
+                continue
+        u = strip_url(j["url"])
+        j["also"] = []
+        if u in seen_urls:                          # one station, two teams playing: record once, judge for both
+            seen_urls[u]["also"].append(j)
             continue
-        u = strip_url(j["url"]) if "/api/streams/" not in j["url"] else j["url"]
-        if u in seen_urls:
-            continue
-        seen_urls.add(u)
+        seen_urls[u] = j
+        first = not same_game
+        j["order"] = 0 if waiting else \
+            1 if j["role"] == "offered" and first else \
+            2 if j["role"] in ("blocked", "down") and first else \
+            3 if j["kind"] == "candidate" else 4
         picked.append(j)
-    picked.sort(key=lambda j: (0 if j["kind"] == "site" else 1, j["tries"]))
+    picked.sort(key=lambda j: (j["order"], j["tries"]))
     return picked
 
 
@@ -317,7 +401,10 @@ def resolve(url, depth=0):
 def capture(cfg, job, workdir):
     """Record the clip to WAV (16 kHz mono). Adds url/http/err/wav/dur to a result dict."""
     res = {"t0": time.time()}
-    url, code, err = resolve(job["url"])
+    if job["kind"] == "candidate":
+        # Listen to the address the site's player would use, so that's the one we know works
+        job["direct"] = updates.direct_url(job["url"])
+    url, code, err = resolve(job.get("direct") or job["url"])
     res["http"] = code
     if err:
         res["err"] = err
@@ -383,7 +470,8 @@ class Transcriber:
 # ---------------------------------------------------------------- verdict
 BLOCK = re.compile(
     r"outside (of )?(the )?(approved|united states|u\.?\s?s\.?|our (broadcast|listening|coverage) area)"
-    r"|not (currently )?available (in|outside|to listeners|for listeners)|not in an area"
+    r"|not (currently )?available (in|outside|to listeners|for listeners|for streaming|at this time)|not in an area"
+    r"|regular stream will resume|(nba|nfl|nhl|mlb) territory"
     r"|international (streaming|listeners)|do not offer international"
     r"|not authori[sz]ed|restricted in your|due to (league|broadcast|licensing|contractual) (rights|restrictions)"
     r"|blacked out|blackout|location services|no longer in use|is currently only available"
@@ -442,8 +530,9 @@ def classify(job, res, text):
     if len(text.split()) < 5:
         return "OTHER", "no clear speech (music or noise)"
     score, terms = sport_score(text, job["league"], job.get("lang", "en"))
-    t = text.lower()
-    named = [w for w in job.get("words", []) if re.search(rf"\b{re.escape(w)}\b", t)]
+    own, opp = named_in(text, job.get("own", [])), named_in(text, job.get("opp", []))
+    res["own"], res["opp"] = bool(own), bool(opp)
+    named = own + opp
     detail = f"sport {score} ({', '.join(terms[:6])})" + (f"; named {', '.join(named[:3])}" if named else "")
     if score >= 4 and named:
         return "GAME", detail
@@ -528,12 +617,14 @@ def git_publish(cfg, db, log):
 
 
 # ---------------------------------------------------------------- run
-def record(cfg, db, job, verdict, detail, text, secs, clip):
+def record(cfg, db, job, verdict, detail, text, secs, clip, res):
     ts = now_iso()
-    db.execute("INSERT INTO checks(ts,key,kind,league,team,station,game,verdict,detail,text,secs) "
-               "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+    cur = db.execute("INSERT INTO checks(ts,key,kind,league,team,station,game,verdict,detail,text,secs,station_id,slug,own,"
+               "opp,game_label,role,direct) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                (ts, job["key"], job["kind"], job["league"], job["team"], job["station"], job["game"], verdict,
-                detail, text[:1000], round(secs, 1)))
+                detail, text[:1000], round(secs, 1), job.get("station_id"), job.get("slug"), int(res.get("own", False)),
+                int(res.get("opp", False)), job["game_label"], job["role"], job.get("direct")))
+    job["check_id"] = cur.lastrowid
     row = db.execute("SELECT * FROM stations WHERE key=?", (job["key"],)).fetchone()
     prev_best = row["best"] if row else None
     best = verdict if RANK[verdict] > RANK[prev_best] else prev_best
@@ -565,8 +656,8 @@ def run(cfg, args):
     log = lambda m: (notes.append(m), print(m, flush=True))
     db = open_db(cfg)
 
-    sjobs, site_urls = site_jobs(cfg, log)
-    cjobs = candidate_jobs(cfg, site_urls, log)
+    sjobs, api = site_jobs(cfg, log)
+    cjobs = candidate_jobs(cfg, api, log)
     live_by_label = {}
     for j in sjobs + cjobs:
         live_by_label.setdefault(j["game_label"], j["game"])
@@ -576,7 +667,7 @@ def run(cfg, args):
     if args.limit:
         jobs = jobs[: args.limit]
 
-    found, alerts = [], []
+    alerts, listened = [], []
     checked = 0
     deadline = t_start + cfg["run_budget_seconds"]
     if jobs:
@@ -604,23 +695,24 @@ def run(cfg, args):
                             res["err"] = f"transcribe: {e}"[:150]
                         finally:
                             os.remove(res["wav"])
-                    verdict, detail = classify(job, res, text)
-                    secs = time.time() - res["t0"]
-                    prev_best, streak, alerted = record(cfg, db, job, verdict, detail, text, secs, clip)
-                    checked += 1
-                    print(f"  {verdict:7} {job['kind']:9} {job['league']:5} {job['team']} / {job['station']}: "
-                          f"{detail} | {text[:100]}", flush=True)
-                    if job["kind"] == "candidate" and verdict == "GAME" and prev_best != "GAME":
-                        found.append(f"{job['station']} ({job['team']}, {job['league']}): {job['game']}\n"
-                                     f"  \"{text[:140]}\"")
-                    if job["kind"] == "site":
-                        if streak == 2 and not alerted:
-                            alerts.append(f"{job['station']} {verdict} during {job['game']} ({detail})")
-                            db.execute("UPDATE stations SET alerted=1 WHERE key=?", (job["key"],))
-                        elif verdict == "GAME" and alerted:
-                            alerts.append(f"{job['station']} is back: carrying {job['game']}")
-                            db.execute("UPDATE stations SET alerted=0 WHERE key=?", (job["key"],))
-                        db.commit()
+                    for job in [job, *job["also"]]:
+                        verdict, detail = classify(job, res, text)
+                        secs = time.time() - res["t0"]
+                        prev_best, streak, alerted = record(cfg, db, job, verdict, detail, text, secs, clip, res)
+                        job["verdict"] = verdict
+                        listened.append(job)
+                        checked += 1
+                        print(f"  {verdict:7} {job['kind']:9} {job['league']:5} {job['team']} / {job['station']}: "
+                              f"{detail} | {text[:100]}", flush=True)
+                        # Canadian stations are never changed by the Pi: Oliver gets an alert instead
+                        if job["role"] == "offered" and (job["protected"] or updates.mode(db) == "paused"):
+                            if streak == 2 and not alerted:
+                                alerts.append(f"{job['station']} {verdict} during {job['game']} ({detail})")
+                                db.execute("UPDATE stations SET alerted=1 WHERE key=?", (job["key"],))
+                            elif verdict == "GAME" and alerted:
+                                alerts.append(f"{job['station']} is back: carrying {job['game']}")
+                                db.execute("UPDATE stations SET alerted=0 WHERE key=?", (job["key"],))
+                            db.commit()
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
 
@@ -628,8 +720,21 @@ def run(cfg, args):
     db.execute("INSERT INTO runs(ts,live,jobs,checked,secs,note) VALUES(?,?,?,?,?,?)",
                (now_iso(), json.dumps(live), len(jobs), checked, round(secs), "\n".join(notes)[-2000:]))
     db.commit()
-    if found:
-        notify(cfg, f"{len(found)} new station(s) carry the game", found, tags="white_check_mark,radio")
+    changes = updates.decide(cfg, db, listened, log)
+    trial = updates.mode(db) == "trial"
+    asks = [updates.describe(c) for c in changes if c["type"] == "ask"]
+    done = [updates.describe(c) for c in changes if c["type"] != "ask"]
+    if done:
+        notify(cfg, f"Trial: I would make {len(done)} change(s)" if trial else f"{len(done)} station change(s)", done,
+               tags="test_tube" if trial else "white_check_mark,radio")
+    if asks:
+        notify(cfg, "A question about your stations", asks + ["Answer on the status page."], tags="question")
+    problem = updates.publish(cfg, db, log)
+    if problem:
+        alerts.append(problem)
+    summary = updates.weekly(db)
+    if summary:
+        notify(cfg, "FreeFanRadio: your Pi's week", summary, tags="calendar")
     if alerts:
         notify(cfg, "FreeFanRadio station problem", alerts, tags="warning,radio")
     write_reports(cfg, db)
@@ -640,7 +745,7 @@ def run(cfg, args):
 def test_url(cfg, args):
     league = args.league.upper()
     job = {"kind": "test", "league": league, "team": "", "station": "test", "url": args.url, "game": "",
-           "game_label": "", "words": team_words(*(args.teams or "").split(",")), "lang": args.lang,
+           "game_label": "", "own": team_words(*(args.teams or "").split(",")), "opp": [], "lang": args.lang,
            "key": "test|" + args.url}
     workdir = tempfile.mkdtemp(prefix="ffr-")
     try:
@@ -681,6 +786,7 @@ def main():
     sub.add_parser("status")
     sub.add_parser("warmup")
     sub.add_parser("notify-test")
+    sub.add_parser("setup-github")
     args = ap.parse_args()
     cfg = load_config(args.config)
     if args.cmd in (None, "run"):
@@ -694,6 +800,9 @@ def main():
     elif args.cmd == "warmup":
         Transcriber(cfg).model("en")
         print("speech model ready:", cfg["whisper_model"])
+    elif args.cmd == "setup-github":
+        err = updates.setup_github(cfg, open_db(cfg), getpass.getpass("Paste the GitHub access key (it stays hidden): ").strip())
+        sys.exit("Not connected.\n" + err) if err else print("Connected. The key is saved on this Pi only.")
     elif args.cmd == "notify-test":
         if not cfg["ntfy"].get("topic"):
             sys.exit("set ntfy.topic in config.yml first")

@@ -16,7 +16,16 @@ skip_seconds: 10               # dropped from the start: many streams play an ad
 run_budget_seconds: 540        # a round stops starting new checks after 9 min (the timer fires every 10)
 max_tries: 4                   # a candidate is tried in up to 4 games, then rests for retry_after_days
 retry_after_days: 30
-site_recheck_minutes: 45
+site_recheck_minutes: 45       # a validated station, during the same game
+retry_minutes: 15              # a station not validated yet, when the last check was unclear (often an ad)
+
+# Automatic updates of freefanradio.ca (see README). Trial / on / paused is switched on the status page.
+auto:
+  max_changes_per_day: 5
+  down_days: 3                 # days without an answer before a station is hidden
+  ask_after_games: 5           # games without ever hearing the game before the Pi asks you
+  enough_stations: 4           # a team with this many validated stations gets no new one
+  publish_every_minutes: 20
 
 # Phone notifications through ntfy.sh (free, no account): install the ntfy app and
 # subscribe to this topic. Anyone who knows the topic name can read it, so keep it random.
