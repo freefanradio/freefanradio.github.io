@@ -27,7 +27,7 @@ Can't find your team? [Search all teams](/teams/).
 Leafs games are split between TSN 1050 and Sportsnet 590, so it depends on the night. The [Leafs page](/teams/toronto-maple-leafs/) shows which station has each game.
 
 ### Can I listen to the Canadiens or Senators in French?
-Yes. The [Canadiens page](/teams/montreal-canadiens/) and the [Senators page](/teams/ottawa-senators/) each have a French station and an English one.
+Yes. The [Canadiens page](/teams/montreal-canadiens/) and the [Senators page](/teams/ottawa-senators/) each have a French station and an English one. For the Canadiens, there's also a [page en français](/fr/canadiens/).
 
 ### Why do I hear another show during the game?
 Some stations can't stream certain games outside their area, so they play something else online. If your team has more than one station, try the next one.

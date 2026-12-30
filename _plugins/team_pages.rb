@@ -24,6 +24,10 @@ module FreeFanRadio
           short = (team["aka"] || []).first || team["name"]
           page.data["description"] = "Which radio station has the #{short} game tonight? See the station for every game and listen live, free, from anywhere in Canada."
         end
+        if team["about"]
+          page.data["description"] = "What radio station is the #{team["name"].split.last} game on tonight? #{team["about"].split(/(?<=\.) /).first} Listen live, free."
+        end
+        page.data["alternates"] = { "en" => "/teams/#{team["slug"]}/", "fr" => team["fr_page"] } if team["fr_page"]
         site.pages << page
       end
     end

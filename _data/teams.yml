@@ -6,6 +6,8 @@
 # heard: last day the team's game was heard on this station from Canada; those stations are offered first.
 # blocked: last day the station refused this team's game in Canada. It stays here as a record and the site never
 # offers it for this team (it can still play for other teams). Delete the line to offer it again.
+# about: which station has the games, shown on the team page and in its Google description (first sentence).
+# fr_page: address of the team's French page.
 # Add a team = add an entry here. Update `checked:` when you re-verify.
 
 - slug: toronto-maple-leafs
@@ -26,7 +28,9 @@
   abbr: MTL
   city: Montreal
   aka: [Habs, Canadiens de Montréal, CH, Tricolore]
-  checked: 2026-10
+  checked: 2026-12
+  about: "Every Canadiens game is on TSN 690 in English and on 98.5 FM in French."
+  fr_page: /fr/canadiens/
   stations:
     - id: tsn690
     - id: 985fm
@@ -38,7 +42,8 @@
   abbr: OTT
   city: Ottawa
   aka: [Sens, Sénateurs]
-  checked: 2026-10
+  checked: 2026-12
+  about: "Every Senators game is on TSN 1200 in English and on 104.7 FM in French."
   stations:
     - id: tsn1200
       heard: 2026-12-29
@@ -51,7 +56,8 @@
   abbr: WPG
   city: Winnipeg
   aka: [Jets]
-  checked: 2026-10
+  checked: 2026-12
+  about: "Every Jets game is on 680 CJOB. In Winnipeg, Power 97 carries them too."
   stations:
     - id: cjob680
       heard: 2026-12-28
@@ -62,7 +68,8 @@
   abbr: CGY
   city: Calgary
   aka: [Flames]
-  checked: 2026-10
+  checked: 2026-12
+  about: "Every Flames game, home and away, is on QR Calgary 770. The games moved there in 2026, after Sportsnet 960 closed."
   stations:
     - id: qr770
       heard: 2026-12-29
@@ -73,7 +80,8 @@
   abbr: EDM
   city: Edmonton
   aka: [Oilers, Oil]
-  checked: 2026-10
+  checked: 2026-12
+  about: "Every Oilers game is on 880 CHED, the team's radio station since 1995."
   stations:
     - id: ched880
       heard: 2026-12-28
@@ -85,6 +93,7 @@
   city: Vancouver
   aka: [Canucks, Nucks]
   checked: 2026-12
+  about: "Canucks games are on KiSS 104.9 in Vancouver, 92.5 FM in Abbotsford and 107.5 FM in Chilliwack. They moved there in 2026, after Sportsnet 650 closed."
   stations:
     - id: kiss1049
       heard: 2026-12-28

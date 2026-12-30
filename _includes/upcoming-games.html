@@ -1,0 +1,40 @@
+{%- comment -%}
+Canadian NHL teams: which station has the games (team.about) and the next games as text, from the NHL's
+schedule (_plugins/nhl_games.rb). radio-games.js removes games that are over. Pass team; lang="fr" for French.
+{%- endcomment -%}
+{%- assign ng = site.data.nhl_games[include.team.slug] -%}
+{%- assign nick = include.team.name | split: " " | last -%}
+{%- if include.lang == "fr" -%}
+{%- assign fr_days = "dimanche,lundi,mardi,mercredi,jeudi,vendredi,samedi" | split: "," -%}
+{%- assign fr_months = "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre" | split: "," -%}
+{%- endif -%}
+{%- if include.team.about and include.lang != "fr" %}
+<section class="section">
+    <h2 class="section-title">What radio station is the {{ nick }} game on?</h2>
+    <p>{{ include.team.about }}</p>
+</section>
+{%- endif %}
+{%- if ng %}
+<section class="section" data-upcoming>
+    <h2 class="section-title">{% if include.lang == "fr" %}Prochains matchs à la radio{% else %}Next {{ nick }} games on the radio{% endif %}</h2>
+    <ul class="row-list" data-radio-soon>
+        {%- for g in ng.games %}
+        {%- if forloop.index == 6 %}
+    </ul>
+    <details class="more-games">
+        <summary>{% if include.lang == "fr" %}Tous les autres matchs{% else %}All remaining games{% endif %}</summary>
+        <ul class="row-list" data-radio-later>
+        {%- endif %}
+        {%- if include.lang == "fr" -%}
+        {%- assign d = g.start | date: "%w" | plus: 0 -%}{%- assign m = g.start | date: "%-m" | minus: 1 -%}{%- assign min = g.start | date: "%M" %}
+        <li data-start="{{ g.start }}"><span class="row-main"><span class="row-title">{{ g.fr }}</span><span class="row-sub">{{ fr_days[d] }} {{ g.start | date: "%-d" }} {{ fr_months[m] }} · {{ g.start | date: "%-H" }} h{% unless min == "00" %} {{ min }}{% endunless %} HE · {% if g.home %}à Montréal{% else %}à l'étranger{% endif %}</span></span></li>
+        {%- else %}
+        <li data-start="{{ g.start }}"><span class="row-main"><span class="row-title">{% if g.home %}vs.{% else %}at{% endif %} {{ g.name }}</span><span class="row-sub">{{ g.start | date: "%a, %b %-d" }} · {{ g.start | date: "%-I:%M %p" | downcase | replace: ":00 ", " " }} {{ ng.zone }}</span></span></li>
+        {%- endif %}
+        {%- endfor %}
+    </ul>
+    {%- if ng.games.size > 5 %}
+    </details>
+    {%- endif %}
+</section>
+{%- endif %}

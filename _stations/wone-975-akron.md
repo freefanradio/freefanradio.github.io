@@ -1,4 +1,5 @@
 ---
+search: true # Google already shows this page (Dec 2026)
 hidden: false
 layout: station
 station_id: "wone975"

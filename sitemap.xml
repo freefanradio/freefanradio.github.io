@@ -3,33 +3,16 @@ layout: null
 sitemap: false
 ---
 <?xml version="1.0" encoding="UTF-8"?>
+{%- comment -%} No dates: the site can't tell when each page really changed, and false ones make Google ignore them all.
+Left out: noindex pages, and the ones _plugins/search_visibility.rb keeps out of Google. {%- endcomment %}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>{{ site.url }}{{ site.baseurl }}/</loc>
-        <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>1.0</priority>
-    </url>
-    {% for page in site.pages %}
-        {% unless page.sitemap == false or page.noindex %}
-        {% if page.layout != null and page.url != '/404.html' %}
-        <url>
-            <loc>{{ site.url }}{{ site.baseurl }}{{ page.url }}</loc>
-            <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
-            <changefreq>{% if page.url contains 'sports' or page.url contains 'hockey' or page.url contains 'football' %}daily{% else %}weekly{% endif %}</changefreq>
-            <priority>{% if page.url contains 'sports' %}0.9{% elsif page.url contains 'hockey' or page.url contains 'football' %}0.8{% else %}0.7{% endif %}</priority>
-        </url>
-        {% endif %}
-        {% endunless %}
-    {% endfor %}
-    {% for station in site.stations %}
-        {% unless station.hidden %}
-        <url>
-            <loc>{{ site.url }}{{ site.baseurl }}{{ station.url }}</loc>
-            <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
-            <changefreq>weekly</changefreq>
-            <priority>0.8</priority>
-        </url>
-        {% endunless %}
-    {% endfor %}
+    <url><loc>{{ site.url }}{{ site.baseurl }}/</loc></url>
+    {%- for page in site.pages %}
+    {%- if page.sitemap == false or page.noindex or page.search_hidden or page.layout == null or page.url == '/404.html' or page.url == '/' %}{% continue %}{% endif %}
+    <url><loc>{{ site.url }}{{ site.baseurl }}{{ page.url }}</loc></url>
+    {%- endfor %}
+    {%- for station in site.stations %}
+    {%- if station.hidden or station.search_hidden %}{% continue %}{% endif %}
+    <url><loc>{{ site.url }}{{ site.baseurl }}{{ station.url }}</loc></url>
+    {%- endfor %}
 </urlset>

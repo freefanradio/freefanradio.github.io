@@ -57,6 +57,7 @@ layout: default
     {% endif %}
 
     {% include radio-games.html team=team %}
+    {% include upcoming-games.html team=team %}
 
     {% if other.size > 0 %}
     <section class="section">
@@ -75,5 +76,5 @@ layout: default
     {% if team.note %}<p class="note section">{{ team.note }}</p>{% endif %}
     <p class="muted small">Checked {{ team.checked | append: '-01' | date: '%B %Y' }}. Radio rights change; tell us if something's wrong.</p>
 
-    <p class="section"><a class="chip" href="{{ '/teams/' | relative_url }}">See all teams <span aria-hidden="true">→</span></a></p>
+    <p class="section chips">{% if team.fr_page %}<a class="chip" href="{{ team.fr_page | relative_url }}" hreflang="fr" lang="fr">En français</a>{% endif %}<a class="chip" href="{{ '/teams/' | relative_url }}">See all teams <span aria-hidden="true">→</span></a></p>
 </article>

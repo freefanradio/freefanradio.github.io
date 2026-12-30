@@ -19,23 +19,31 @@
     const PLAY = '<svg class="i-play" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>' +
         '<svg class="i-pause" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 
-    function render() {
-        const list = $('[data-radio-games]');
-        const top = $('[data-radio-next]');
-        if (!list || !top) return;
+    // Remove the games that are over and keep the short list full; returns the rows left
+    function tidy(list) {
         const now = Date.now();
         const rows = Array.from(list.querySelectorAll('li[data-start]')).filter(li => {
             const over = Date.parse(li.dataset.start) + GAME_LENGTH <= now;
             if (over) li.remove();
             return !over;
         });
-        if (!rows.length) { list.hidden = true; top.hidden = true; return; }
-
-        // Keep the short list full as games go by
+        list.hidden = !rows.length;
         const soon = $('[data-radio-soon]', list);
         while (soon.children.length < SOON && rows[soon.children.length]) soon.appendChild(rows[soon.children.length]);
         const more = $('.more-games', list);
         if (more && !more.querySelector('li')) more.hidden = true;
+        return rows;
+    }
+
+    function render() {
+        const upcoming = $('[data-upcoming]'); // Canadian NHL teams, see _includes/upcoming-games.html
+        if (upcoming) tidy(upcoming);
+        const list = $('[data-radio-games]');
+        const top = $('[data-radio-next]');
+        if (!list || !top) return;
+        const now = Date.now();
+        const rows = tidy(list);
+        if (!rows.length) { top.hidden = true; return; }
 
         const li = rows[0];
         const start = Date.parse(li.dataset.start);
