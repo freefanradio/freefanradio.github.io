@@ -433,7 +433,8 @@ def select_jobs(cfg, db, jobs):
                 j["tries"] = 0
         # How long to wait before listening to the same station again during the same game
         if same_game:
-            wait = 8 if waiting else cfg["site_recheck_minutes"]
+            # A refusal is checked again later: some stations refuse only around the start of the game
+            wait = (25 if past[-1]["verdict"] == "BLOCKED" else 8) if waiting else cfg["site_recheck_minutes"]
             if not waiting and j["role"] == "offered" and j.get("heard") is not True and row["verdict"] != "GAME":
                 wait = cfg["retry_minutes"]
             if now - last < timedelta(minutes=wait):
@@ -553,6 +554,7 @@ class Transcriber:
 BLOCK = re.compile(
     r"outside (of )?(the )?(approved|united states|u\.?\s?s\.?|our (broadcast|listening|coverage) area)"
     r"|not (currently )?available (in|outside|to listeners|for listeners|for streaming|at this time)|not in an area"
+    r"|outside (of )?(the )?geographic|geographic area that|mile radius of"
     r"|regular stream will resume|(nba|nfl|nhl|mlb) territory"
     r"|international (streaming|listeners)|do not offer international"
     r"|not authori[sz]ed|restricted in your|due to (league|broadcast|licensing|contractual) (rights|restrictions)"

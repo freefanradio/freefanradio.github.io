@@ -278,8 +278,12 @@ def blocked_twice(rows):
     if not rows:
         return False
     same = [r for r in rows if r["game_label"] == rows[-1]["game_label"] and local_day(r["ts"]) == local_day(rows[-1]["ts"])]
-    return len(same) >= 2 and all(r["verdict"] == "BLOCKED" for r in same[-2:]) and \
-        not any(r["verdict"] == "GAME" for r in same)
+    run = []
+    for r in reversed(same):
+        if r["verdict"] != "BLOCKED":
+            break
+        run.append(datetime.fromisoformat(r["ts"]).timestamp())
+    return len(run) >= 2 and run[0] - run[-1] >= 1200 and not any(r["verdict"] == "GAME" for r in same)
 
 
 def add_change(db, type_, job, station, reason, data=None, status=None):
@@ -363,7 +367,12 @@ def decide(cfg, db, jobs, log, lookup=fcc):
             if len(set(days)) >= a["down_days"] and not already(db, "down", "", s["id"]):
                 out.append(add_change(db, "down", j, s, f"no answer on {len(set(days))} different days"))
             continue
-        if confirmed(rows):
+        last = last_change(db, j["slug"], s["id"])
+        if last and last["type"] == "blocked" and last["status"] in ACTIVE and not j["protected"]:
+            # Refused, then heard, before the site was even updated
+            if confirmed([r for r in rows if r["ts"] > last["ts"]]):
+                out.append(add_change(db, "back", j, s, f"game heard twice, {j['game_label']}"))
+        elif confirmed(rows):
             if j.get("heard") is False and not already(db, "heard", j["slug"], s["id"]):
                 out.append(add_change(db, "heard", j, s, f"game heard twice, {j['game_label']}"))
         elif j.get("heard") is False and not j["protected"] and not any(r["verdict"] == "GAME" for r in rows):
