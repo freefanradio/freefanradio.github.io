@@ -1,6 +1,154 @@
 {
  "version": 1,
- "stations": [],
- "links": {},
+ "stations": [
+  {
+   "id": "kex1190",
+   "title": "KEX 1190 Portland",
+   "frequency": "1190 AM",
+   "location": "Portland, OR",
+   "stream": "https://stream.revma.ihrhls.com/zc1949"
+  },
+  {
+   "id": "knth1070",
+   "title": "KNTH 1070 Houston",
+   "frequency": "1070 AM",
+   "location": "Houston, TX",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/KNTHAM.mp3"
+  },
+  {
+   "id": "wduz1075",
+   "title": "WDUZ 107.5 Brillion",
+   "frequency": "107.5 FM",
+   "location": "Brillion, WI",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/WDUZFM.mp3"
+  }
+ ],
+ "links": {
+  "auburn-tigers-football": {
+   "weis990": {
+    "heard": "2026-12-30"
+   }
+  },
+  "baylor-bears-football": {
+   "knth1070": {
+    "heard": "2026-12-31"
+   },
+   "krzi1660": {
+    "heard": "2026-12-31"
+   }
+  },
+  "cincinnati-bengals": {
+   "wktn953": {
+    "heard": "2026-12-31"
+   }
+  },
+  "duke-blue-devils-basketball": {
+   "wdnc620": {
+    "blocked": "2026-12-30"
+   }
+  },
+  "florida-gators-football": {
+   "wruf850": {
+    "heard": "2026-12-31"
+   }
+  },
+  "kentucky-wildcats-football": {
+   "wcmi927": {
+    "heard": "2026-12-30"
+   },
+   "wkdz1065": {
+    "heard": "2026-12-30"
+   }
+  },
+  "miami-hurricanes-football": {
+   "wjxl1010": {
+    "heard": "2026-12-30"
+   }
+  },
+  "missouri-tigers-football": {
+   "ktgr1580": {
+    "blocked": "2026-12-31"
+   },
+   "ktrs550": {
+    "heard": "2026-12-31"
+   }
+  },
+  "montreal-canadiens": {
+   "tsn690": {
+    "heard": "2026-12-31"
+   }
+  },
+  "nebraska-cornhuskers-football": {
+   "kbbn953": {
+    "heard": "2026-12-31"
+   }
+  },
+  "new-york-islanders": {
+   "wrcn1039": {
+    "heard": "2026-12-30"
+   }
+  },
+  "ohio-state-buckeyes-basketball": {
+   "wbns971": {
+    "heard": "2026-12-30"
+   }
+  },
+  "ole-miss-rebels-football": {
+   "wjdr983": {
+    "heard": "2026-12-31"
+   },
+   "wymx991": {
+    "heard": "2026-12-31"
+   }
+  },
+  "oregon-ducks-basketball": {
+   "kbnd1110": {
+    "blocked": "2026-12-30"
+   }
+  },
+  "oregon-state-beavers-basketball": {
+   "kex1190": {
+    "heard": "2026-12-30"
+   }
+  },
+  "pittsburgh-penguins": {
+   "wmbs590": {
+    "heard": "2026-12-31"
+   }
+  },
+  "toronto-maple-leafs": {
+   "tsn1050": {
+    "heard": "2026-12-31"
+   }
+  },
+  "usc-trojans-football": {
+   "kshp1400": {
+    "heard": "2026-12-31"
+   },
+   "kspn710": {
+    "heard": "2026-12-31"
+   }
+  },
+  "utah-jazz": {
+   "kzns1280": {
+    "heard": "2026-12-30"
+   }
+  },
+  "utah-mammoth": {
+   "kzns1280": {
+    "heard": "2026-12-31"
+   }
+  },
+  "utah-utes-football": {
+   "kall700": {
+    "heard": "2026-12-30"
+   }
+  },
+  "wisconsin-badgers-basketball": {
+   "wduz1075": {
+    "heard": "2026-12-30"
+   }
+  }
+ },
  "down": {}
 }
