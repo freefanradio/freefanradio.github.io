@@ -30,6 +30,13 @@
    "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/WDUZFM.mp3"
   },
   {
+   "id": "wjad1035",
+   "title": "WJAD 103.5 Leesburg",
+   "frequency": "103.5 FM",
+   "location": "Leesburg, GA",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/WJADFM.mp3"
+  },
+  {
    "id": "wrsw1073",
    "title": "WRSW 107.3 Warsaw",
    "frequency": "107.3 FM",
@@ -68,6 +75,12 @@
   },
   "georgia-bulldogs-football": {
    "wbyz945": {
+    "heard": "2027-01-01"
+   },
+   "wgac580": {
+    "heard": "2027-01-01"
+   },
+   "wjad1035": {
     "heard": "2027-01-01"
    }
   },
