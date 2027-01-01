@@ -346,7 +346,10 @@ def select_jobs(cfg, db, jobs):
         j["tries"] = row["tries"] if row else 0
         last = parse_iso(row["last_ts"]) if row else None
         same_game = row and last and row["last_game"] == j["game_label"] and now - last < timedelta(hours=8)
-        waiting = updates.pending(updates.rows_for(db, j["key"]))
+        past = updates.rows_for(db, j["key"])
+        waiting = updates.pending(past) and (j["kind"] == "site" or past[-1]["verdict"] == "GAME")
+        if j["kind"] == "candidate":
+            j["known"] = next((r["direct"] for r in reversed(past) if r["direct"]), None)
         if j["kind"] == "candidate" and row:
             done = updates.last_change(db, j["slug"], j["station_id"]) if j["station_id"] else \
                 db.execute("SELECT * FROM changes WHERE slug=? AND type='add' AND json_extract(data,'$.stream') IS NOT NULL "
@@ -354,7 +357,9 @@ def select_jobs(cfg, db, jobs):
                            (j["slug"], (call_sign(j["station"]) or "?").lower() + "%")).fetchone()
             if done and done["type"] == "add":
                 continue
-            if row["tries"] >= cfg["max_tries"] and not waiting:
+            # A stream that refused or didn't answer twice in a row isn't worth more time
+            dead = len(past) >= 2 and all(r["verdict"] in ("BLOCKED", "DOWN") for r in past[-2:])
+            if (row["tries"] >= cfg["max_tries"] or dead) and not waiting:
                 if last and now - last < timedelta(days=cfg["retry_after_days"]):
                     continue
                 db.execute("UPDATE stations SET tries=0 WHERE key=?", (j["key"],))
@@ -413,7 +418,7 @@ def capture(cfg, job, workdir):
     res = {"t0": time.time()}
     if job["kind"] == "candidate":
         # Listen to the address the site's player would use, so that's the one we know works
-        job["direct"] = updates.direct_url(job["url"])
+        job["direct"] = updates.direct_url(job["url"], job.get("known"))
     url, code, err = resolve(job.get("direct") or job["url"])
     res["http"] = code
     if err:
@@ -618,7 +623,7 @@ def classify(job, res, text):
     n_own, who_own = players_in(text, job.get("own_players", []))
     n_opp, who_opp = players_in(text, [n for n in job.get("opp_players", []) if n not in who_own])
     n = n_own + n_opp
-    res["own"], res["opp"] = bool(own) or n_own >= 1 or n >= 2, bool(opp) or n_opp >= 1
+    res["own"], res["opp"] = bool(own) or n_own >= 1 or n >= 2, bool(opp) or n_opp >= 1 or n >= 2
     named = own + opp + who_own + who_opp
     detail = f"sport {score} ({', '.join(terms[:6])})" + (f"; named {', '.join(named[:5])}" if named else "")
     if (score >= 4 and (own or opp)) or (score >= 3 and n >= 2) or (score >= 2 and n >= 3):

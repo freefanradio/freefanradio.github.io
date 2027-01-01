@@ -165,8 +165,9 @@ def plays(url):
     return False
 
 
-def direct_url(url):
-    return next((u for u in direct_candidates(url) if plays(u)), None)
+def direct_url(url, known=None):
+    """`known` = the address found last time, tried first: two checks have to be about the same address."""
+    return next((u for u in dict.fromkeys([known, *direct_candidates(url)]) if u and plays(u)), None)
 
 
 # ---------------------------------------------------------------- station details (FCC database)
