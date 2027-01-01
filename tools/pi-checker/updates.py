@@ -82,6 +82,11 @@ def local_day(ts):
     return datetime.fromisoformat(ts).astimezone(TZ).strftime("%Y-%m-%d")
 
 
+def game_day(ts):
+    """The evening a check belongs to: a game that ends after midnight counts for the day before."""
+    return (datetime.fromisoformat(ts).astimezone(TZ) - timedelta(hours=5)).strftime("%Y-%m-%d")
+
+
 def age_days(ts):
     return (now() - datetime.fromisoformat(ts)).total_seconds() / 86400
 

@@ -119,6 +119,30 @@ def changes_html(c, message=""):
     return "".join(out)
 
 
+def watch_html(c):
+    """Per day: which game each watched station carried, or none."""
+    rows = c.execute("SELECT * FROM checks WHERE kind='watch' AND role IS NOT NULL ORDER BY id DESC LIMIT 600").fetchall()
+    days = {}
+    for r in rows:
+        days.setdefault(updates.game_day(r["ts"]), {}).setdefault(r["station"], []).append(r)
+    out = []
+    for day, by in list(days.items())[:10]:
+        lines = []
+        for st, rs in sorted(by.items()):
+            games = {}
+            for r in rs:
+                if r["verdict"] == "GAME":
+                    games.setdefault(r["game_label"], []).append(r)
+            if games:
+                what = ", ".join(f"<b>{html.escape(g)}</b> ({'sure' if updates.confirmed(x[::-1]) else 'heard once'})"
+                                 for g, x in games.items())
+            else:
+                what = f"no game heard ({len(rs)} check{'s' if len(rs) > 1 else ''})"
+            lines.append(f"<li>{html.escape(st)}: {what}</li>")
+        out.append(f'<div class="row">{datetime.strptime(day, "%Y-%m-%d").strftime("%A, %B %-d")}<ul class="live">{"".join(lines)}</ul></div>')
+    return "".join(out)
+
+
 def page(query):
     show = (query.get("v") or [""])[0].upper()
     with db() as c:
@@ -136,6 +160,9 @@ def page(query):
         live = json.loads(last["live"]) if last and last["live"] else []
         changes = changes_html(c, (query.get("msg") or [""])[0][:200])
         site_html = "".join(row_html(c, r) for r in site) or '<p class="m">No site station checked yet.</p>'
+        watch = c.execute("SELECT * FROM stations WHERE kind='watch' ORDER BY station").fetchall()
+        watch_part = watch_html(c) + "".join(row_html(c, r) for r in watch) or \
+            '<p class="m">Nothing yet. The check starts with the next NFL game.</p>'
         cand_html = "".join(row_html(c, r) for r in cands[:300]) or '<p class="m">Nothing here yet.</p>'
     chips = "".join(
         f'<a class="chip{" on" if show == v else ""}" href="/?v={v}">{v.title()} {counts.get(v, 0)}</a>'
@@ -162,6 +189,7 @@ justify-content:space-between;align-items:center}} .act{{display:flex;gap:8px;ma
 <h1>FreeFanRadio Pi checker</h1><p class="m">{run} The page refreshes every 2 minutes.</p>
 <ul class="live">{live_html}</ul>
 <h2>Changes to the site</h2>{changes}
+<h2>National NFL games on TSN radio</h2><p class="m">Only for your information: the Pi doesn't change the site for these.</p>{watch_part}
 <h2>Your site's stations</h2>{site_html}
 <h2>Candidate streams from free-sportsradio.com</h2>
 <p><a class="chip{' on' if not show else ''}" href="/">All</a>{chips}</p>{cand_html}

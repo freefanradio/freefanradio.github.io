@@ -2,10 +2,11 @@
 
 A small agent for a Raspberry Pi in Canada. Every 10 minutes it looks for games in progress. For each one, it records 40 seconds from the stations that should carry the game, transcribes the audio on the Pi, and decides whether the station really carries the play-by-play.
 
-It checks two kinds of streams:
+It checks three kinds of streams:
 
 - **Your site's stations.** These are the stations on freefanradio.ca for teams playing right now. Is each one still carrying the game, or is it blocked or down? See "Automatic updates" for what happens then.
 - **Candidates.** These are streams listed on free-sportsradio.com for live games that aren't on the site yet. Only streams the site's player can use are checked, for teams that are on the site.
+- **National games.** TSN 690, TSN 1200 and TSN 1050 sometimes carry an NFL game, whoever plays. During every live NFL game, the Pi listens and works out which game it is. You get a phone message when it's sure, and the status page keeps a list by day. It never changes the site for these (`watch` in the settings).
 
 Verdicts:
 

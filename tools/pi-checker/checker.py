@@ -3,12 +3,14 @@
 
 During live games it records a short clip from each station, transcribes it on
 the Pi (faster-whisper) and decides whether the station carries the game from
-Canada. Two kinds of stations are checked:
+Canada. Three kinds of stations are checked:
 
   site       stations already on freefanradio.ca, for teams playing right now
              (is the stream still carrying the game, or blocked, or down?)
   candidate  streams listed on free-sportsradio.com for live games that are not
              on freefanradio.ca yet (do they carry the game from Canada?)
+  watch      stations that may carry a national game, whoever plays (TSN and the NFL):
+             which game is it? Only reported, never a change on the site
 
 Verdicts: GAME (play-by-play heard and a team named), MAYBE (sounds like the
 sport, no team named: listen to the clip), BLOCKED (geo-block message, or HTTP
@@ -70,6 +72,9 @@ DEFAULTS = {
     "retry_after_days": 30,          # ... for this long
     "site_recheck_minutes": 45,      # a validated site station is checked at most this often per game
     "retry_minutes": 15,             # sooner when the last check was unclear (often an ad)
+    # Stations that may carry any game of a league (national broadcasts): listened to and reported only
+    "watch": [{"league": "NFL", "stations": ["tsn690", "tsn1200", "tsn1050"]}],
+    "watch_minutes": 20,
     "candidate_unknown_teams": False,  # also test streams for teams that aren't on the site
     "auto": {"max_changes_per_day": 5, "down_days": 3, "ask_after_games": 5, "enough_stations": 4,
              "publish_every_minutes": 20},
@@ -333,6 +338,52 @@ def candidate_jobs(cfg, api, log):
     return jobs
 
 
+def watch_jobs(cfg, api):
+    """One job per station of the `watch` setting, to be compared with every game of the league in progress."""
+    stations = {s["id"]: s for s in (api or {}).get("stations", []) if s.get("stream")}
+    jobs = []
+    for w in cfg.get("watch") or []:
+        games = []
+        for g in (api or {}).get("_live", {}).get(w["league"], []):
+            if g["break"]:
+                continue
+            a, b = g["sides"][0], g["sides"][1]
+            own, opp = two_sides(team_words(*a["names"]), team_words(*b["names"]))
+            games.append({"label": g["label"], "game": f"{g['label']} {g['status']}", "own": own, "opp": opp,
+                          "ids": (a["id"], b["id"])})
+        for sid in w["stations"] if games else []:
+            s = stations.get(sid)
+            if s:
+                label = games[0]["label"] if len(games) == 1 else f"{len(games)} {w['league']} games"
+                jobs.append({"kind": "watch", "league": w["league"], "team": f"Any {w['league']} game", "station": s["name"],
+                             "station_id": sid, "slug": "", "role": "watch", "url": s["stream"], "protected": True,
+                             "games": games, "game": label, "game_label": label, "own": [], "opp": [], "lang": "en"})
+    return jobs
+
+
+def same_watch_game(rows):
+    """This station's latest checks that heard the same game as the last one."""
+    return [r for r in rows if r["game_label"] == rows[-1]["game_label"] and updates.age_days(r["ts"]) < 0.3] if rows else []
+
+
+def classify_watch(job, res, text):
+    """Which of the games in progress is it? The one whose teams and players are named the most."""
+    found = []
+    for g in job["games"]:
+        verdict, detail = classify({**job, **g}, res, text)
+        if verdict not in ("GAME", "MAYBE", "OTHER"):
+            return verdict, detail
+        found.append((RANK[verdict], res.get("named", 0), res.get("own", False), res.get("opp", False), verdict, detail, g))
+    found.sort(key=lambda f: f[:2], reverse=True)
+    best = found[0]
+    _, n, res["own"], res["opp"], verdict, detail, g = best
+    if verdict == "GAME":
+        if len(found) > 1 and found[1][4] == "GAME" and found[1][1] >= n:
+            return "MAYBE", detail + "; more than one game named"
+        job["game"], job["game_label"] = g["game"], g["label"]
+    return verdict, detail
+
+
 def job_key(j):
     return "|".join([j["kind"], j["league"], j["team"], j["station"]])
 
@@ -344,6 +395,22 @@ def select_jobs(cfg, db, jobs):
         j["key"] = job_key(j)
         row = db.execute("SELECT * FROM stations WHERE key=?", (j["key"],)).fetchone()
         j["tries"] = row["tries"] if row else 0
+        if j["kind"] == "watch":
+            rows = updates.rows_for(db, j["key"])
+            age = updates.age_days(rows[-1]["ts"]) * 1440 if rows else 1e9
+            heard = rows and rows[-1]["verdict"] == "GAME" and age < 360 and \
+                any(g["label"] == rows[-1]["game_label"] for g in j["games"])
+            sure = heard and updates.confirmed(same_watch_game(rows))
+            if sure or age < (8 if heard else cfg["watch_minutes"]):
+                continue                            # the answer for this game is known, or too soon
+            j["also"], u = [], strip_url(j["url"])
+            if u in seen_urls:
+                seen_urls[u]["also"].append(j)
+            else:
+                seen_urls[u] = j
+                j["order"] = 0 if heard else 2
+                picked.append(j)
+            continue
         last = parse_iso(row["last_ts"]) if row else None
         same_game = row and last and row["last_game"] == j["game_label"] and now - last < timedelta(hours=8)
         past = updates.rows_for(db, j["key"])
@@ -625,6 +692,7 @@ def classify(job, res, text):
     n = n_own + n_opp
     res["own"], res["opp"] = bool(own) or n_own >= 1 or n >= 2, bool(opp) or n_opp >= 1 or n >= 2
     named = own + opp + who_own + who_opp
+    res["named"] = len(own) + len(opp) + n
     detail = f"sport {score} ({', '.join(terms[:6])})" + (f"; named {', '.join(named[:5])}" if named else "")
     if (score >= 4 and (own or opp)) or (score >= 3 and n >= 2) or (score >= 2 and n >= 3):
         return "GAME", detail
@@ -750,21 +818,23 @@ def run(cfg, args):
 
     sjobs, api = site_jobs(cfg, log)
     cjobs = candidate_jobs(cfg, api, log)
-    live_by_label = {}
+    wjobs = watch_jobs(cfg, api)
+    live_by_label = {g["label"]: g["game"] for j in wjobs for g in j["games"]}
     for j in sjobs + cjobs:
         live_by_label.setdefault(j["game_label"], j["game"])
     live = sorted(live_by_label.values())
-    jobs = select_jobs(cfg, db, sjobs + cjobs)
+    jobs = select_jobs(cfg, db, sjobs + cjobs + wjobs)
     log(f"{len(live)} live games, {len(sjobs)} site + {len(cjobs)} candidate streams, {len(jobs)} to check")
     if args.limit:
         jobs = jobs[: args.limit]
 
-    alerts, listened = [], []
+    alerts, listened, national = [], [], []
     checked = 0
     deadline = t_start + cfg["run_budget_seconds"]
     if jobs:
         for j in [x for job in jobs for x in [job, *job["also"]]]:
-            j["own_players"], j["opp_players"] = (roster(db, j["league"], i) for i in j.get("ids") or (None, None))
+            for x in j.get("games") or [j]:
+                x["own_players"], x["opp_players"] = (roster(db, j["league"], i) for i in x.get("ids") or (None, None))
         asr = Transcriber(cfg)
         workdir = tempfile.mkdtemp(prefix="ffr-")
 
@@ -790,10 +860,15 @@ def run(cfg, args):
                         finally:
                             os.remove(res["wav"])
                     for job in [job, *job["also"]]:
-                        verdict, detail = classify(job, res, text)
+                        watch = job["kind"] == "watch"
+                        verdict, detail = (classify_watch if watch else classify)(job, res, text)
                         secs = time.time() - res["t0"]
                         prev_best, streak, alerted = record(cfg, db, job, verdict, detail, text, secs, clip, res)
                         job["verdict"] = verdict
+                        if watch and verdict == "GAME":
+                            rows = same_watch_game(updates.rows_for(db, job["key"]))
+                            if updates.confirmed(rows) and not updates.confirmed(rows[:-1]):
+                                national.append(f"{job['station']} carries {job['game_label']} ({job['league']})")
                         listened.append(job)
                         checked += 1
                         print(f"  {verdict:7} {job['kind']:9} {job['league']:5} {job['team']} / {job['station']}: "
@@ -821,6 +896,8 @@ def run(cfg, args):
     if done:
         notify(cfg, f"Trial: I would make {len(done)} change(s)" if trial else f"{len(done)} station change(s)", done,
                tags="test_tube" if trial else "white_check_mark,radio")
+    if national:
+        notify(cfg, "National game heard", national, tags="football,radio")
     if asks:
         notify(cfg, "A question about your stations", asks + ["Answer on the status page."], tags="question")
     problem = updates.publish(cfg, db, log)

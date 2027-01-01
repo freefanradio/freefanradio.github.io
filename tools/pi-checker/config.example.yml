@@ -19,6 +19,12 @@ retry_after_days: 30
 site_recheck_minutes: 45       # a validated station, during the same game
 retry_minutes: 15              # a station not validated yet, when the last check was unclear (often an ad)
 
+# Stations that may carry any game of a league: listened to and reported, never a change on the site
+watch:
+  - league: NFL
+    stations: [tsn690, tsn1200, tsn1050]
+watch_minutes: 20              # between two checks while no game is heard
+
 # Automatic updates of freefanradio.ca (see README). Trial / on / paused is switched on the status page.
 auto:
   max_changes_per_day: 5
