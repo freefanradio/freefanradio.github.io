@@ -8,7 +8,7 @@ Next year: update the games, the stations and the two dates.
     <h2>World Juniors 2027 on the radio</h2>
     <p>{% if today <= 20261231 %}<strong>Canada vs. Czechia: Thursday, December 31, 6 pm ET.</strong> Then quarterfinals January 2, semifinals January 4{% elsif today <= 20270102 %}<strong>Quarterfinals: Saturday, January 2.</strong> Then semifinals January 4{% elsif today <= 20270104 %}<strong>Semifinals: Monday, January 4.</strong> Then{% endif %}{% if today <= 20270102 %} and the{% elsif today <= 20270104 %} the{% endif %}{% if today <= 20270104 %} gold medal game January 5.{% else %}<strong>Gold medal game: tonight, January 5.</strong>{% endif %}</p>
     <ul class="row-list">
-        {%- assign wj = "cjme980,ckom650,tsn1050" | split: "," -%}
+        {%- assign wj = "cjme980,ckom650,tsn1050,tsn690,tsn1200" | split: "," -%}
         {%- for id in wj -%}{%- assign s = site.stations | where: "station_id", id | first %}
         <li>
             <a class="row-main" href="{{ s.url | relative_url }}"><span class="row-title">{{ s.title }}</span><span class="row-sub">Team Canada games</span></a>
