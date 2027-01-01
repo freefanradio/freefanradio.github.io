@@ -43,7 +43,7 @@ layout: default
     {%- endfor -%}
 
     {% if playable.size > 0 %}
-    <section class="section">
+    <section class="section" data-listen-live>
         <h2 class="section-title">Listen live</h2>
         <div class="stations-grid">
             {%- for s in playable -%}
@@ -54,6 +54,16 @@ layout: default
             {%- endfor %}
         </div>
     </section>
+    {% endif %}
+
+    {% if team.us_stations.size > 0 %}
+    {%- comment %} Visitors in the United States: added after the stations above by main.js {% endcomment %}
+    <template data-us-cards>
+        {%- for s in team.us_stations -%}
+            {%- assign st = site.stations | where: "station_id", s.id | first %}
+            {% include station-card.html station=st lang=s.lang team=team.slug compact=true %}
+        {%- endfor %}
+    </template>
     {% endif %}
 
     {% include radio-games.html team=team %}
@@ -67,11 +77,11 @@ layout: default
             <li><span class="row-main"><span class="row-title">{{ s.name }}{% if s.lang == 'fr' %} <span class="badge">FR</span>{% endif %}</span></span></li>
             {%- endfor %}
         </ul>
-        {% if playable.size == 0 %}<p class="muted small">We don't stream these stations on FreeFanRadio yet. Search the station name to find its official live stream.</p>{% endif %}
+        {% if playable.size == 0 %}<p class="muted small" data-no-station>We don't stream these stations on FreeFanRadio yet. Search the station name to find its official live stream.</p>{% endif %}
     </section>
     {% endif %}
 
-    {% if team.stations.size == 0 %}<p class="muted section">No radio station to play for this team right now.</p>{% endif %}
+    {% if team.stations.size == 0 %}<p class="muted section" data-no-station>No radio station to play for this team right now.</p>{% endif %}
 
     {% if team.note %}<p class="note section">{{ team.note }}</p>{% endif %}
     <p class="muted small">Checked {{ team.checked | append: '-01' | date: '%B %Y' }}. Radio rights change; tell us if something's wrong.</p>

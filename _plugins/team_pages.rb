@@ -1,17 +1,26 @@
 # Generates one page per team in _data/teams.yml at /teams/<slug>/.
 # First it sorts each team's stations for the whole site: blocked ones move to `blocked_stations`
-# (never offered), then stations heard with the team's game come before the others.
+# (not offered in Canada), then stations heard with the team's game come before the others.
+# `us_stations` = the blocked ones that may still work in the United States: visitors there get them last
+# (see "Country" in assets/js/main.js). Canadian stations are left out: theirs are blocks made for everyone.
 module FreeFanRadio
   class TeamPageGenerator < Jekyll::Generator
     safe true
     priority :high
 
+    PROVINCES = %w(ON QC BC AB SK MB NB NS PE NL YT NT NU)
+
     def generate(site)
+      docs = site.collections["stations"].docs.map { |d| [d.data["station_id"], d.data] }.to_h
       (site.data["teams"] || []).each do |team|
         blocked, offered = (team["stations"] || []).partition { |s| s["blocked"] }
         heard, others = offered.partition { |s| s["heard"] }
         team["blocked_stations"] = blocked
         team["stations"] = heard + others
+        team["us_stations"] = blocked.select do |s|
+          d = s["id"] && docs[s["id"]]
+          d && d["stream_url"] && !d["down"] && !PROVINCES.include?(d["location"].to_s.split(", ").last)
+        end
         page = Jekyll::PageWithoutAFile.new(site, site.source, "teams/#{team['slug']}", "index.html")
         page.content = ""
         page.data.merge!(

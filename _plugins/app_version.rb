@@ -18,7 +18,8 @@ module FreeFanRadio
       code = files.map { |f| File.read(f, encoding: "utf-8") } << site.config["navigation"].to_json
       stations = site.collections["stations"].docs.map { |d| STATION.map { |k| d.data[k] } << d.url }.sort_by { |s| s.first.to_s }
       teams = (site.data["teams"] || []).map do |t|
-        TEAM.map { |k| t[k] } << (t["stations"] || []).select { |s| s["id"] }.map { |s| [s["id"], s["lang"]] } << (site.data["radio_games"] || {})[t["slug"]]
+        TEAM.map { |k| t[k] } << (t["stations"] || []).select { |s| s["id"] }.map { |s| [s["id"], s["lang"]] } <<
+          (t["us_stations"] || []).map { |s| s["id"] } << (site.data["radio_games"] || {})[t["slug"]]
       end
       site.data["app_version"] = { "code" => short(code), "data" => short([stations, teams]) }
     end

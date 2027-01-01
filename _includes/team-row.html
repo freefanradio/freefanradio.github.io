@@ -1,13 +1,15 @@
 {%- comment -%}
 One team in a list. A team with one stream: its star sits on the row.
 A team with several (e.g. English + French): one line per station underneath, each with Play (tap the name) and its own star.
+us=true (used by this file only): the same row for visitors in the United States, with the stations blocked in Canada last.
 Pass t (a team from teams.yml). data-stations lets main.js put teams with a starred station first.
 {%- endcomment -%}
 {%- assign t = include.t -%}
 {%- assign playable = "" | split: "" -%}
 {%- assign ids = "" | split: "" -%}
 {%- assign others = "" | split: "" -%}
-{%- for s in t.stations -%}{%- if s.id -%}{%- assign playable = playable | push: s -%}{%- assign ids = ids | push: s.id -%}{%- else -%}{%- assign others = others | push: s.name -%}{%- endif -%}{%- endfor -%}
+{%- assign row_stations = t.stations -%}{%- if include.us -%}{%- assign row_stations = t.stations | concat: t.us_stations -%}{%- endif -%}
+{%- for s in row_stations -%}{%- if s.id -%}{%- assign playable = playable | push: s -%}{%- assign ids = ids | push: s.id -%}{%- else -%}{%- assign others = others | push: s.name -%}{%- endif -%}{%- endfor -%}
 <li class="team-row" data-search="{{ t.name | downcase }} {{ t.city | downcase }} {{ t.aka | join: ' ' | downcase }}" data-stations="{{ ids | join: ' ' }}">
     <div class="team-row-head">
         <a class="row-main" href="{{ '/teams/' | append: t.slug | append: '/' | relative_url }}">
@@ -38,3 +40,6 @@ Pass t (a team from teams.yml). data-stations lets main.js put teams with a star
     </div>
     {%- endif %}
 </li>
+{%- unless include.us -%}{%- if include.t.us_stations.size > 0 %}
+<template data-us-row>{% include team-row.html t=include.t us=true %}</template>
+{%- endif -%}{%- endunless %}

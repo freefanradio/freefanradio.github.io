@@ -11,6 +11,7 @@
  *   ffr_my_teams                  ["team-slug", ...]      old followed teams, read once to seed favorites
  *   ffr_last                      { id, team }            last station, for one-tap resume
  *   ffr_no_stats                  1                       "Don't count my visits" (Info page), read in default.html
+ *   ffr_country                   "US" / "CA"             country chosen on the Info page (else guessed, see "Country")
  *   ffr_install_done              1                       iPhone: "Already installed", hides the Install button
  *   ffr_app_opened                1                       the installed app was opened once (counted in GA)
  *   ffr_listens                   { key: {...} }          listens in progress, see "Listening time"
@@ -35,6 +36,64 @@
             try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
         }
     };
+
+    // ---------- Country ----------
+    // Visitors in the United States also get the stations that refuse Canada, after the others (team.us).
+    // Guessed from the device's time zone, which stays in the browser. Any doubt = the Canadian list.
+    const COUNTRY_KEY = 'ffr_country';
+    const US_ZONE = /^(US\/|America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Indianapolis|Louisville|Indiana\/|Kentucky\/|North_Dakota\/)|Pacific\/Honolulu$)/;
+    function guessedCountry() {
+        try {
+            const canadian = (navigator.languages || [navigator.language]).some(l => /-CA$/i.test(l || ''));
+            return !canadian && US_ZONE.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'CA';
+        } catch (e) { return 'CA'; }
+    }
+    function country() {
+        const chosen = store.get(COUNTRY_KEY, null);
+        return chosen === 'US' || chosen === 'CA' ? chosen : guessedCountry();
+    }
+    // The lists used by Home, scores and the player. Run again when the country or the lists change
+    function applyCountryToTeams() {
+        const us = country() === 'US';
+        Object.values(teams()).forEach(t => {
+            if (!t.us) return;
+            if (!t.caStations) t.caStations = t.stations;
+            t.stations = us ? t.caStations.concat(t.us.filter(id => station(id) && !t.caStations.includes(id))) : t.caStations;
+        });
+    }
+    applyCountryToTeams();
+
+    // The stations written in the page itself: team pages and team lists
+    function applyCountryToPage() {
+        const us = country() === 'US';
+        $$('template[data-us-row]').forEach(tpl => {
+            const row = tpl.previousElementSibling;
+            if (us && row) row.replaceWith(tpl.content);
+            tpl.remove();
+        });
+        $$('template[data-us-cards]').forEach(tpl => {
+            if (us) {
+                let section = $('[data-listen-live]');
+                if (!section) {
+                    section = document.createElement('section');
+                    section.className = 'section';
+                    section.innerHTML = '<h2 class="section-title">Listen live</h2><div class="stations-grid"></div>';
+                    tpl.before(section);
+                }
+                section.querySelector('.stations-grid').append(tpl.content);
+                $$('[data-no-station]').forEach(p => p.remove());
+            }
+            tpl.remove();
+        });
+        $$('[data-country]').forEach(b => b.setAttribute('aria-pressed', b.dataset.country === country() ? 'true' : 'false'));
+    }
+    function chooseCountry(value) {
+        store.set(COUNTRY_KEY, value);
+        if (country() !== value) { toast('Your browser blocks saving this choice'); return; }
+        applyCountryToTeams();
+        applyCountryToPage();
+        toast(value === 'US' ? 'Station lists set for the United States' : 'Station lists set for Canada and elsewhere');
+    }
 
     const RECENT_KEY = 'freefanradio_recent_stations';
     const TEAMS_KEY = 'ffr_my_teams';
@@ -903,6 +962,7 @@
     function initPage() {
         search.league = '';
         stationSearch.lang = '';
+        applyCountryToPage(); // first: the lists below count the rows
         renderHome();
         renderStars();
         renderStatsToggle();
@@ -1085,6 +1145,7 @@
             }
             window.FFR_STATIONS = d.stations;
             window.FFR_TEAMS = d.teams;
+            applyCountryToTeams();
             window.FFR_VERSION.data = d.data;
             this.swappedAt = Date.now();
             renderHome();
@@ -1133,6 +1194,8 @@
         if (e.target.closest('[data-resume-dismiss]')) { resumeScreen.hide(); return; }
 
         if (e.target.closest('[data-stats-toggle]')) { toggleStats(); return; }
+        const countryBtn = e.target.closest('[data-country]');
+        if (countryBtn) { chooseCountry(countryBtn.dataset.country); return; }
         if (e.target.closest('[data-install]')) { installer.tap(); return; }
         if (e.target.closest('[data-install-done]')) { installer.done(); return; }
         if (e.target.closest('[data-install-close]') || e.target === installer.sheet) { installer.close(); return; }

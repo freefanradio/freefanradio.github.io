@@ -27,11 +27,17 @@ FreeFanRadio.ca aggregates publicly available radio streams from official Canadi
 
 Your browser automatically remembers your last 8 played radio stations for quick access. This data is stored locally on your device and is never shared with third parties.
 
+### Country
+
+Some US stations only play in the United States, so visitors there can get a few more choices. We guess your country from your device's time zone. Wrong guess, or travelling? Pick it here:
+
+<p class="chips"><button type="button" class="chip" data-country="CA" aria-pressed="false">Canada and elsewhere</button><button type="button" class="chip" data-country="US" aria-pressed="false">United States</button></p>
+
 ### Privacy
 
 We respect your privacy. The only data we collect is:
 - Basic website analytics (page views, device types, which stations are played or starred and for how long, playback errors, searches that find nothing, and app installs)
-- Your recent radio stations (stored locally on your device only)
+- Your recent radio stations and your country choice (stored locally on your device only)
 
 Prefer not to be counted? This turns the analytics off in this browser or app only:
 

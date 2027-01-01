@@ -318,12 +318,15 @@
         ordered.forEach(slug => (team(slug).stations || []).slice()
             .sort((a, b) => no(scheduled.includes(a)) - no(scheduled.includes(b)))
             .forEach(id => { if (!all.some(x => x.id === id)) all.push({ id, slug }); }));
+        // Stations that refuse Canada (shown in the United States only) come after both teams' other stations
+        const unsure = (x) => (team(x.slug).us || []).includes(x.id);
+        all.sort((a, b) => no(!unsure(a)) - no(!unsure(b)));
         // First starred station, in the order the listener starred them (the one that has the game, if it's starred)
         const starred = favs.filter(id => all.some(x => x.id === id));
         const starredId = starred.find(id => scheduled.includes(id)) || starred[0];
         let primary = all.find(x => x.id === starredId);
         if (!primary) {
-            const slug = ordered[0];
+            const slug = ordered.find(s => all.some(x => x.slug === s && !unsure(x))) || ordered[0];
             const id = scheduledStation(slug, g) || (window.FFR ? window.FFR.firstStationOf(slug) : all[0] && all[0].id);
             primary = all.find(x => x.id === id) || all[0];
         }
