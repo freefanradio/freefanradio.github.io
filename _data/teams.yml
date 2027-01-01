@@ -887,7 +887,7 @@
     - id: tsn1050
     - id: sn590
       blocked: 2026-12-28
-  note: Raptors radio games are split between TSN 1050 and Sportsnet 590, so check which station has tonight's game.
+  note: Raptors radio games are split between TSN 1050 and Sportsnet 590. We only offer TSN 1050, because Sportsnet 590's online stream was blocked during the Raptors games we checked.
 
 - slug: atlanta-hawks
   name: Atlanta Hawks

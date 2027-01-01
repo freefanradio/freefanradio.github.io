@@ -7,7 +7,8 @@ permalink: /terms/
 
 # Terms of Service & Legal Disclaimer
 
-**Last Updated:** {{ site.time | date: '%B %d, %Y' }}
+{% comment %} Change this date by hand, only when the terms change. {% endcomment %}
+**Last Updated:** January 1, 2027
 
 ## 1. Acceptance of Terms
 
@@ -72,15 +73,13 @@ If you believe your copyrighted work is being infringed:
 
 ## 6. Privacy Policy
 
-### Information Collection
-- We do not collect personal information from users
-- We use Google Analytics for basic traffic analysis
-- Google Ads may use cookies for ad personalization
+- You don't need an account, and we don't ask for your name or email
+- We use Google Analytics to understand how the site is used
+- Google's advertising code is on our pages and may use cookies, even when no ads are shown
+- Your favorites and settings are saved on your device only
+- Radio stations and score providers receive your internet address when your browser connects to them
 
-### Data Usage
-- No personal data is stored on our servers
-- Analytics data is used solely for improving our service
-- We do not share user data with third parties (except as required by law)
+The details, and how to turn the statistics off, are in [Privacy](/info/#privacy).
 
 ## 7. Geographical Restrictions
 

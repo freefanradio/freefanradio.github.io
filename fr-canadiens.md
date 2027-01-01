@@ -14,7 +14,7 @@ alternates:
     <header class="page-header">
         <span class="eyebrow">LNH · Montréal</span>
         <h1>Les Canadiens à la radio en direct</h1>
-        <p class="page-description">Écoutez les matchs des Canadiens de Montréal gratuitement, partout au Canada.</p>
+        <p class="page-description">Écoutez les matchs des Canadiens de Montréal gratuitement, où que vous soyez.</p>
     </header>
 
     <section class="section">

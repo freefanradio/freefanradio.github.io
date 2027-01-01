@@ -30,7 +30,7 @@ layout: default
         <p class="crumbs"><a href="{{ '/teams/' | relative_url }}">Teams</a> › {% case team.league %}{% when 'NHL' %}{% assign hub = '/hockey/' %}{% when 'NFL' %}{% assign hub = '/nfl/' %}{% when 'CFL', 'NCAAF' %}{% assign hub = '/football/' %}{% else %}{% assign hub = nil %}{% endcase %}{% if hub %}<a href="{{ hub | relative_url }}">{{ team.league }}</a>{% else %}{{ team.league }}{% endif %}</p>
         <span class="eyebrow">{{ team.league }} · {{ team.city }}</span>
         <h1>{{ team.name }} radio</h1>
-        <p class="page-description">Where to listen to {{ team.name }} games live on the radio, from anywhere in Canada.</p>
+        <p class="page-description">Where to listen to {{ team.name }} games live on the radio, free.</p>
     </header>
 
     {% if site.data.radio_games[team.slug] %}<section class="section" data-radio-next hidden></section>{% endif %}

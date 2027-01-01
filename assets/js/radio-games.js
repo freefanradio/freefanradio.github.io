@@ -2,7 +2,8 @@
  *
  * Reads the list printed by _includes/radio-games.html, removes games that are over,
  * and fills [data-radio-next] at the top of the page with the current or next game
- * and a Play button for its station. Works by date, so no publish is needed each day.
+ * and a Play button for its station. Game times are printed in the team's time zone and shown in the
+ * visitor's own when it's different. Works by date, so no publish is needed each day.
  */
 (function () {
     'use strict';
@@ -10,17 +11,42 @@
     const HOUR = 3600 * 1000;
     const GAME_LENGTH = 4 * HOUR; // same as in radio-games.html
     const SOON = 5;               // rows shown above "All remaining games"
-    const TZ = 'America/Toronto'; // the list is in Eastern time, wherever the listener is
     const $ = (sel, root) => (root || document).querySelector(sel);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const day = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ });
-    const hour = (ms) => Number(new Date(ms).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit' }).slice(0, 2));
+    const day = (ms) => new Date(ms).toLocaleDateString('en-CA');
+    const hour = (ms) => new Date(ms).getHours();
+
+    // "Sat, Jan 9 · 7 pm ET" becomes "Sat, Jan 9 · 4 pm (your time)" when the visitor's clock isn't the team's.
+    // The ones that are the same keep the printed text.
+    function localTimes(list) {
+        list.querySelectorAll('li[data-start]:not([data-local])').forEach(li => {
+            li.dataset.local = '1';
+            const zone = /([+-])(\d\d):?(\d\d)$/.exec(li.dataset.start);
+            const sub = $('.row-sub', li);
+            const d = new Date(li.dataset.start);
+            if (!zone || !sub || isNaN(d)) return;
+            const printed = (zone[1] === '-' ? 1 : -1) * (Number(zone[2]) * 60 + Number(zone[3]));
+            if (printed === d.getTimezoneOffset()) return;
+            const parts = sub.textContent.split(' · '); // date, time, and "à Montréal" on the French page
+            const fr = !!li.closest('[lang="fr"]');
+            const min = d.getMinutes();
+            if (fr) {
+                parts[0] = d.toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
+                parts[1] = d.getHours() + ' h' + (min ? ' ' + String(min).padStart(2, '0') : '') + ' (votre heure)';
+            } else {
+                parts[0] = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                parts[1] = (d.getHours() % 12 || 12) + (min ? ':' + String(min).padStart(2, '0') : '') + (d.getHours() < 12 ? ' am' : ' pm') + ' (your time)';
+            }
+            sub.textContent = parts.join(' · ');
+        });
+    }
 
     const PLAY = '<svg class="i-play" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>' +
         '<svg class="i-pause" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 
     // Remove the games that are over and keep the short list full; returns the rows left
     function tidy(list) {
+        localTimes(list);
         const now = Date.now();
         const rows = Array.from(list.querySelectorAll('li[data-start]')).filter(li => {
             const over = Date.parse(li.dataset.start) + GAME_LENGTH <= now;

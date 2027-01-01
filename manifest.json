@@ -1,7 +1,7 @@
 {
-  "name": "FreeFanRadio.ca - Sports radio for Canadian fans",
+  "name": "FreeFanRadio: your team, on the radio",
   "short_name": "FreeFanRadio",
-  "description": "Listen live to your team's radio broadcast from anywhere in Canada.",
+  "description": "Listen live to your team's games on the radio, free.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#111214",
@@ -62,7 +62,7 @@
     "music",
     "entertainment"
   ],
-  "lang": "en-CA",
+  "lang": "en",
   "scope": "/",
   "shortcuts": [
     {
