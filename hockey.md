@@ -1,7 +1,7 @@
 ---
 layout: page
-title: "NHL Hockey Radio: Listen Live in Canada"
-description: "Listen to NHL games live on the radio from anywhere in Canada, and to Team Canada at the World Juniors. Free, no sign-up."
+title: "World Juniors & NHL Radio: Listen Live in Canada"
+description: "Listen to Team Canada at the World Juniors live on the radio. Next: Canada vs. Slovakia, Saturday 8:30 pm ET. Free, no sign-up."
 permalink: /hockey/
 ---
 
