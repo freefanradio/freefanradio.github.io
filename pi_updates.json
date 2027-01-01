@@ -21,6 +21,13 @@
    "frequency": "107.5 FM",
    "location": "Brillion, WI",
    "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/WDUZFM.mp3"
+  },
+  {
+   "id": "wrsw1073",
+   "title": "WRSW 107.3 Warsaw",
+   "frequency": "107.3 FM",
+   "location": "Warsaw, IN",
+   "stream": "https://ice24.securenetsystems.net/WRSWFM"
   }
  ],
  "links": {
@@ -95,6 +102,9 @@
   },
   "notre-dame-fighting-irish-football": {
    "wbdc1009": {
+    "heard": "2027-01-01"
+   },
+   "wrsw1073": {
     "heard": "2027-01-01"
    }
   },
